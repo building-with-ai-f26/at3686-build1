@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T03:23:59.409Z",
+  "generated_at": "2026-11-28T20:54:44.257Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,19 +17,19 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-08-27",
+    "first_transaction": "2026-08-31",
     "last_transaction": "2026-11-05",
     "last_disclosure": "2026-11-24"
   },
   "totals": {
-    "trades": 44,
+    "trades": 42,
     "buys": 18,
-    "sells": 26,
+    "sells": 24,
     "exchanges": 0,
     "unmatched_party": 0
   },
   "disclosure_lag_days": {
-    "median": 19,
+    "median": 20.5,
     "max": 68,
     "over_45": 1
   },
@@ -49,11 +49,11 @@
       "chamber": "house",
       "party": "Republican",
       "buys": 9,
-      "sells": 21,
+      "sells": 19,
       "buy_amount_low": 9009,
       "buy_amount_high": 135000,
-      "sell_amount_low": 474021,
-      "sell_amount_high": 1260000,
+      "sell_amount_low": 458019,
+      "sell_amount_high": 1195000,
       "open_ended": 0
     },
     {
@@ -93,21 +93,21 @@
     {
       "ticker": "MSFT",
       "buys": 4,
-      "sells": 8,
+      "sells": 7,
       "buy_amount_low": 4004,
       "buy_amount_high": 60000,
-      "sell_amount_low": 285008,
-      "sell_amount_high": 675000,
+      "sell_amount_low": 270007,
+      "sell_amount_high": 625000,
       "open_ended": 0
     },
     {
       "ticker": "GOOG",
       "buys": 3,
-      "sells": 5,
+      "sells": 4,
       "buy_amount_low": 3003,
       "buy_amount_high": 45000,
-      "sell_amount_low": 167005,
-      "sell_amount_high": 430000,
+      "sell_amount_low": 166004,
+      "sell_amount_high": 415000,
       "open_ended": 0
     },
     {
@@ -156,16 +156,16 @@
       "min": 15001,
       "label": "$15K+",
       "totals": {
-        "trades": 7,
+        "trades": 6,
         "buys": 0,
-        "sells": 7
+        "sells": 6
       },
       "by_group": [
         {
           "chamber": "house",
           "party": "Republican",
           "buys": 0,
-          "sells": 7
+          "sells": 6
         }
       ]
     },
