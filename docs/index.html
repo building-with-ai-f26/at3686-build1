@@ -174,7 +174,7 @@
     <section id="live-demo">
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
-        <strong>Current Status:</strong> Build 3 (in progress): live app with Burst Index history, published on GitHub Pages<br />
+        <strong>Current Status:</strong> Build 4: tested with 3 outside users, top 3 friction fixes shipped.<br />
         <strong>Demo:</strong> Open the live app below (no sign-up; data loads live in your browser). Screenshot further down.
       </p>
       <p><a class="btn" href="app/">Open the live app →</a></p>
@@ -246,7 +246,8 @@
     <!-- USER TESTING (Build 4, Track B) -->
     <section id="user-testing">
       <h2>User Testing (Build 4 · Track B)</h2>
-      <p class="meta">An outside tester used the live app (sessions recorded with PostHog session replay, with a visible notice). Their notes are below, lightly cleaned up for spelling, with what we did about each. Screenshots are from the live app before the fixes and the same views after.</p>
+      <p class="meta">3 testers from outside class used the live app, uncoached, with their sessions recorded in PostHog (with a visible notice). Their notes are below, lightly cleaned up for spelling, with what we did about each. Screenshots are from the live app before the fixes and the same views after.</p>
+      <p class="meta"><strong>Who said what:</strong> Tester 1: #1, #6 · Tester 2: #2, #4, #5 · Tester 3: #3, #7</p>
       <ol>
         <li>"Recommend who to watch." <span class="meta">Not built yet: there is no watchlist. Any future list would rank members by number of disclosed AI trades, never by performance (non-goal #4).</span></li>
         <li>"Look into the OpenRouter layer." <span class="meta">→ Fix 2.</span></li>
@@ -338,10 +339,10 @@
       <div class="log-entry">
         <h3>Build 4 · Test.py: Choose Track A or Track B (Due Nov 30)</h3>
         <ul>
-          <li><strong>Chosen track:</strong> [A: 10-case domain eval and one outside target-user review; OR B: 3–5 outside users and replay findings]</li>
-          <li><strong>Results and improvements:</strong> [Before/after evidence; for Track B, fixes to the top three friction points]</li>
-          <li><strong>PRD v4 changes:</strong> [What the evidence changed]</li>
-          <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
+          <li><strong>Chosen track:</strong> B. Testers: 3 people outside class, uncoached, with sessions recorded in PostHog.</li>
+          <li><strong>Results and improvements:</strong> Fixed the top three friction points: (1) a plain-English score headline above the number ("47 / Neutral: AI hype is roughly in line with fundamentals. Higher = more bubble risk, not a crash date."); (2) legible signal cards, each saying what it measures and which way raises the score, with the OpenRouter signal cleaned up (":batch" copies removed, a longer 6-month window) and the AI share of VC (64%) on the card face; (3) a Capitol Hill trade-size filter (All / $15K+ / $50K+ / $250K+). A second round of fixes followed: each card score now reads like "5/100 · No bubble signs" with a plain "How it's scored" note, "Frothy" is defined, and member search suggests the right name for typos ("Cruse" → Sen. Ted Cruz) and explains when a member simply has no recent trades. Before/after screenshots are in the <a href="#user-testing">User Testing</a> section.</li>
+          <li><strong>PRD v4 changes:</strong> Two tester requests moved to the Build 5 roadmap: a valuation signal (the current price of AI, such as an AI ETF's P/E ratio) and user sentiment (letting visitors add their own read).</li>
+          <li><strong>Cost & time this week:</strong> $0.00 · 2.5 hours</li>
         </ul>
       </div>
 
