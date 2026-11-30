@@ -49,6 +49,19 @@ If a crowd vote is added later, it will use Supabase with Row Level Security and
 | GitHub Pages can't send security headers | No clickjacking protection (`frame-ancestors`) | CSP is set by meta tag; the app has no sign-in or actions worth hijacking |
 | The CSP allows inline styles | Needed for chart bar widths | Scripts stay strictly blocked |
 
+## Audit results
+
+| Date | What was checked | Result |
+|---|---|---|
+| Nov 23, 2026 | **Secret scan:** gitleaks 8.30.1 (official release, checksum verified) plus a pattern search (API keys, `sk-`, GitHub/AWS/Slack tokens, `phx_`, private keys, `BARGO_API_KEY` values, Bearer tokens, password/secret/token assignments) over the current files and the full git history | **No secrets found.** The only key-like string ever committed was the `sk-or-v1-replace-with-your-key` placeholder in `.env.example`. The PostHog `phc_` project token is expected and allowed. `.env` is ignored and was never committed. |
+| Nov 30, 2026 | **Secret scan re-run:** `bash scripts/check-secrets.sh` (pattern search; gitleaks not installed on this run), current files + full git history (54 commits) | **No secrets found.** Same allowed `phc_` token only. |
+| Nov 23, 2026 | **XSS test:** a fake Bargo search result with a hostile member name (`<img onerror>`, `<script>`, `<svg onload>` in the name, state, ticker, and amount) loaded in headless Chrome | **Rendered as plain text; nothing ran** (0 injected elements). Every third-party string is escaped or set with `textContent`. |
+| Nov 23, 2026 | **PostHog privacy:** session-replay settings and what each event sends | Inputs were masked only by PostHog's default. **Fixed:** `maskAllInputs: true` is now explicit, and a `before_send` hook strips `?member=` from event URLs and replay page addresses. Verified: no event or replay contained `member=`. |
+| Nov 24, 2026 | **PostHog replay on the live site** (app and Product Page) | Recording works on both pages, with inputs masked. A visible notice that sessions are recorded was added on Nov 27. |
+| Nov 23, 2026 | **GitHub Actions permissions** | Write access was granted to the whole workflow, and actions used movable version tags. **Fixed:** the workflow defaults to no permissions, the one job gets only `contents: write`, and actions are pinned to commit SHAs (checkout v7.0.1, setup-node v7.1.0). The repo's default token is read-only. |
+| Nov 23, 2026 | **Content-Security-Policy and input checks** | Neither page had a CSP, and member search had no length or character limit. **Fixed:** a CSP meta tag on both pages (no inline scripts; only our hosts), and search input limited to 2–60 letters (plus spaces, `. ' -`) before any request, including shared links. |
+| Nov 26, 2026 | **Trade-size filter data** (new aggregate file) | The first version included tickers and amounts, which in the $250K+ view (1 trade) came close to rebuilding a single trade record. **Fixed** before merge: filtered views hold buy/sell counts only. |
+
 ## Reporting a problem
 
 Open a GitHub issue that says a security problem exists, but don't include the details or any key. The owner will follow up privately.

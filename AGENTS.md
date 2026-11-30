@@ -62,3 +62,10 @@ tests/README.md     Verification guidance (Build 4).
 4. **Verify changes:** Run relevant checks. For a reproducible logic bug, use a failing test to demonstrate the fix when practical. Record manual checks and known limitations; follow the selected Build 4 evaluation track.
 5. **Zero secrets in code:** Never hardcode API keys, tokens, or credentials. Always read from environment variables (`.env`) and update `.env.example` when new variables are needed.
 6. **Stop when looping:** If a fix fails twice in a row, stop, summarize what failed, and ask the human before trying a third approach.
+
+## 5. Ask Me First
+Get the human builder's explicit approval, in this conversation, before any of these. Approval for one action doesn't carry over to the next.
+- **Merging to `main`:** open a PR and let the human merge it (the daily data bot is the only automatic exception).
+- **Anything involving secrets:** adding, rotating, printing, or moving API keys or tokens (including `BARGO_API_KEY` and the contents of `.env`).
+- **Changing GitHub Actions workflow permissions:** any edit to a `permissions:` block, or a new workflow that needs write access.
+- **Deleting anything:** data, files, branches, or PostHog recordings.
