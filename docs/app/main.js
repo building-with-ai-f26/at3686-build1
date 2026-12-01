@@ -2,7 +2,7 @@
 // Loaded by docs/app/index.html as a module (moved out of the page so the
 // Content-Security-Policy can forbid inline scripts).
 import {
-  SIGNALS, MANUAL_SIGNAL, bandFor, indexScore, escapeHtml, signalLevel,
+  SIGNALS, MANUAL_SIGNAL, BANDS, bandFor, indexScore, escapeHtml, signalLevel,
   fetchPolymarketMarkets, polymarketSubScore,
   fetchOpenRouterModels, openRouterTrendAt,
   manualAt, manualSubScore,
@@ -64,10 +64,36 @@ const fmtIndex = (v) => (Number.isFinite(v) ? v.toFixed(1) : "–");
 const fmtSub = (v) => (Number.isFinite(v) ? Math.round(v) : "–");
 const arrow = (d) => (d > 0 ? "▲" : d < 0 ? "▼" : "■");
 
+// Semicircle gauge: one arc per band (the current band brighter) and a needle at the score.
+function renderGauge(score) {
+  const svg = document.getElementById("gauge");
+  const cx = 150, cy = 150, r = 120;
+  const point = (v, radius = r) => {
+    const angle = Math.PI * (1 - v / 100);
+    return [cx + radius * Math.cos(angle), cy - radius * Math.sin(angle)];
+  };
+  const current = Number.isFinite(score) ? bandFor(score).name : null;
+  let lower = 0;
+  const arcs = BANDS.map((band) => {
+    const [x1, y1] = point(lower + 1);
+    const [x2, y2] = point(band.max - 1);
+    lower = band.max;
+    return `<path class="seg" d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="var(--band-${band.name.toLowerCase()})" opacity="${band.name === current ? 1 : 0.45}" />`;
+  });
+  let needle = "";
+  if (Number.isFinite(score)) {
+    const [nx, ny] = point(Math.max(0, Math.min(100, score)), r - 34);
+    needle = `<line class="needle" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" />`;
+  }
+  svg.innerHTML = `${arcs.join("")}${needle}<circle class="hub" cx="${cx}" cy="${cy}" r="6" /><text x="24" y="166">Fearful</text><text x="276" y="166" text-anchor="end">Frothy</text>`;
+  svg.setAttribute("aria-label", Number.isFinite(score) ? `Burst Index gauge: ${score.toFixed(1)} of 100, ${current}` : "Burst Index gauge");
+}
+
 function renderHeadline(rows) {
   const first = rows[0];
   const last = rows.at(-1);
   document.getElementById("value").textContent = fmtIndex(last.index);
+  renderGauge(last.index);
   if (Number.isFinite(last.index)) {
     const band = bandFor(last.index);
     document.getElementById("band-name").textContent = band.name;
@@ -84,7 +110,10 @@ function renderHeadline(rows) {
     const diff = last.index - first.index;
     const pct = (diff / first.index) * 100;
     const period = rows.length === RANGES[range] + 1 ? RANGE_WORDS[range] : `since ${formatDate(first.date)}`;
-    delta.textContent = `${arrow(diff)} ${Math.abs(diff).toFixed(1)} pts (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%) · ${period}`;
+    const change = document.createElement("span"); // red for down, green for up
+    change.className = diff < 0 ? "down" : diff > 0 ? "up" : "";
+    change.textContent = `${arrow(diff)} ${Math.abs(diff).toFixed(1)} pts (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)`;
+    delta.replaceChildren(change, ` · ${period}`);
   } else {
     delta.textContent = "Not enough history for this range yet.";
   }
@@ -136,7 +165,8 @@ function cardContent(id) {
   const { live } = state;
   if (id === "polymarket" && live.polymarket) {
     return {
-      headline: `Average "Yes" chance: ${(live.polymarket.avgYes * 100).toFixed(1)}%`,
+      figure: `${(live.polymarket.avgYes * 100).toFixed(1)}%`,
+      figureLabel: 'average "Yes" chance across 3 markets',
       body: `<ul>${live.markets.map((m) => `<li><a href="${m.url}" target="_blank" rel="noopener">${escapeHtml(m.question)}</a>: ${(m.yes * 100).toFixed(1)}%${m.endDate ? ` <span class="meta">(ends ${formatDate(m.endDate.slice(0, 10), true)})</span>` : ""}</li>`).join("")}</ul>
         <p class="meta">How it's scored: average odds of 5% or less → 0 (no bubble signs); 50% or more → 100 (strong bubble signs); in between scales evenly. ${live.markets.length} of 3 markets loaded.</p>`,
     };
@@ -145,9 +175,10 @@ function cardContent(id) {
     const t = live.openrouter;
     const change = (t.ratio - 1) * 100;
     return {
-      headline: Math.abs(change) < 0.5
-        ? "Last 6 months' models launched at about the same price as the year before"
-        : `Last 6 months' models launched ${Math.abs(change).toFixed(0)}% ${change < 0 ? "cheaper" : "pricier"} than the year before`,
+      figure: Math.abs(change) < 0.5 ? "±0%" : `${change < 0 ? "−" : "+"}${Math.abs(change).toFixed(0)}%`,
+      figureLabel: Math.abs(change) < 0.5
+        ? "new models' price vs. the year before: about the same"
+        : `new models' price vs. the year before: ${change < 0 ? "cheaper" : "pricier"}`,
       body: `<p>Compares the median price of paid models released on OpenRouter in the last 6 months with those released in the year before; ":batch" discount copies of existing models are left out.</p>
         <ul>
           <li>Released in the last 6 months: median $${t.recentMedian.toFixed(2)} per million input tokens (${t.recentCount} paid models)</li>
@@ -160,7 +191,8 @@ function cardContent(id) {
   if (id === "manual" && live.manual) {
     const m = live.manual;
     return {
-      headline: `<strong class="signal-figure">${m.value}%</strong> of global VC funding went to AI · ${escapeHtml(MANUAL_SIGNAL.source)}, ${escapeHtml(m.quarter)}`,
+      figure: `${m.value}%`,
+      figureLabel: `of global VC funding went to AI · ${escapeHtml(MANUAL_SIGNAL.source)}, ${escapeHtml(m.quarter)}`,
       body: `<ul>${MANUAL_SIGNAL.values.map((v) => `<li>${escapeHtml(v.quarter)}: ${v.approx ? "~" : ""}${v.value}%${v === m ? " (current)" : ""}</li>`).join("")}</ul>
         <p class="meta">How it's scored: 20% or less → 0 (no bubble signs); 80% or more → 100 (strong bubble signs); in between scales evenly. Source: ${escapeHtml(MANUAL_SIGNAL.source)}, ${escapeHtml(m.quarter)}, entered by hand each quarter.</p>`,
     };
@@ -173,12 +205,18 @@ function renderCards(rows) {
   for (const s of SIGNALS) {
     const card = document.getElementById(`signal-${s.id}`);
     const content = cardContent(s.id);
-    const name = `<span class="signal-name">${escapeHtml(s.name)}</span><br><span class="signal-measures">${escapeHtml(s.measures)}</span>`;
+    const score = today[s.id];
+    const name = `<span class="signal-name">${escapeHtml(s.name)}</span><span class="signal-measures">${escapeHtml(s.measures)}</span>`;
+    // Card face: real figure, score out of 100 with a bar, and a plain-English level.
+    const face = (figure, label, spark) => `${name}
+      <span class="signal-row"><span><span class="signal-fig num">${figure}</span><span class="signal-fig-label">${label}</span></span>
+        <span class="signal-score"><span><span class="num">${fmtSub(score)}</span><span class="signal-unit">/100</span></span>${spark}</span></span>
+      <span class="score-bar"><i style="width:${Number.isFinite(score) ? Math.round(score) : 0}%"></i></span>
+      <span class="signal-foot"><span class="signal-level">${signalLevel(score) || "Unavailable"}</span><span class="signal-more">Details</span></span>`;
     card.innerHTML = content
-      ? `<summary><span class="signal-text">${name}<br><span class="meta">${content.headline}</span></span>
-          ${sparkline(rows, s.id)}<span class="signal-score"><span>${fmtSub(today[s.id])}<span class="signal-unit">/100</span></span><span class="signal-level">${signalLevel(today[s.id])}</span></span></summary>
+      ? `<summary>${face(content.figure, content.figureLabel, sparkline(rows, s.id))}</summary>
          <div class="signal-body">${content.body}</div>`
-      : `<summary><span class="signal-text">${name}<br><span class="meta">Unavailable</span></span><span class="signal-score">–</span></summary>
+      : `<summary>${face("–", "Unavailable", "")}</summary>
          <div class="signal-body"><p class="meta">Could not load this signal (${escapeHtml(state.live.errors[s.id] || "unknown error")}). It is left out of the index.</p></div>`;
   }
 }
@@ -202,7 +240,7 @@ function render() {
 
 async function main() {
   document.getElementById("signals").innerHTML = SIGNALS.map(
-    (s) => `<details class="signal" id="signal-${s.id}"><summary><span class="signal-text"><span class="signal-name">${escapeHtml(s.name)}</span><br><span class="meta">Loading…</span></span></summary></details>`
+    (s) => `<details class="signal" id="signal-${s.id}"><summary><span class="signal-name">${escapeHtml(s.name)}</span><span class="signal-measures">Loading…</span></summary></details>`
   ).join("");
 
   // Analytics: record which signal cards people open.
