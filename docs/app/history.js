@@ -5,6 +5,7 @@
 //   - Polymarket: each market's daily "Yes" price history (real past prices)
 //   - OpenRouter: models released before that day, at today's listed prices (approximate)
 //   - Manual signal: the quarterly figure in effect that day
+//   - Valuation signal: the weekly figure in effect that day (none before it was added)
 import {
   BANDS,
   indexScore,
@@ -13,6 +14,8 @@ import {
   openRouterTrendAt,
   manualAt,
   manualSubScore,
+  valuationAt,
+  valuationSubScore,
 } from "./signals.js";
 
 // First day all three Polymarket markets have data, so the index is consistent.
@@ -46,7 +49,7 @@ async function fetchYesHistory(token) {
 }
 
 // Returns one row per day from HISTORY_START to today:
-// { date, polymarket, openrouter, manual, index } (sub-scores may be null).
+// { date, polymarket, openrouter, manual, valuation, index } (sub-scores may be null).
 export async function loadHistory(markets, models) {
   const results = await Promise.allSettled(markets.map((m) => fetchYesHistory(m.yesToken)));
   const histories = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
@@ -68,6 +71,7 @@ export async function loadHistory(markets, models) {
       polymarket: polymarketSubScore(yesValues)?.score ?? null,
       openrouter: models ? openRouterTrendAt(models, endOfDay)?.score ?? null : null,
       manual: manualSubScore(manualAt(date)),
+      valuation: valuationSubScore(valuationAt(date)),
     };
     rows.push({ date, ...sub, index: indexScore(sub) });
   }
@@ -86,7 +90,8 @@ function svgEl(tag, attrs = {}) {
 
 // Main chart: the index over the selected range, 0–100 with band names on the right.
 // `tooltip` is an HTML element positioned over the chart; `describe(row)` fills it.
-export function drawIndexChart(container, rows, describe) {
+// `markers`: [{ date, label }] drawn as dashed vertical lines (e.g. a method change).
+export function drawIndexChart(container, rows, describe, markers = []) {
   container.querySelector("svg")?.remove();
   const tooltip = container.querySelector(".tooltip");
   tooltip.hidden = true;
@@ -130,6 +135,18 @@ export function drawIndexChart(container, rows, describe) {
     label.textContent = formatDate(points[i].date);
     svg.append(label);
   });
+
+  // Method-change markers, so a step in the line isn't read as a market move.
+  for (const marker of markers) {
+    const i = points.findIndex((p) => p.date >= marker.date);
+    if (i < 0) continue;
+    const mx = x(i);
+    svg.append(svgEl("line", { x1: mx, x2: mx, y1: margin.top, y2: margin.top + plotH, class: "marker" }));
+    const nearRight = mx > margin.left + plotW * 0.6;
+    const label = svgEl("text", { x: nearRight ? mx - 6 : mx + 6, y: margin.top + 12, "text-anchor": nearRight ? "end" : "start", class: "marker-label" });
+    label.textContent = marker.label;
+    svg.append(label);
+  }
 
   const line = points.map((p, i) => `${i ? "L" : "M"} ${x(i).toFixed(1)} ${y(p.index).toFixed(1)}`).join(" ");
   svg.append(svgEl("path", { d: `${line} L ${x(points.length - 1)} ${y(0)} L ${x(0)} ${y(0)} Z`, class: "area" }));

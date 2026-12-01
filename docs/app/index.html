@@ -75,6 +75,8 @@
     .chart .area { fill: var(--accent); opacity: 0.12; }
     .chart .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
     .chart .crosshair { stroke: var(--text-2); stroke-width: 1; }
+    .chart .marker { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 4 4; }
+    .chart .marker-label { fill: var(--text-2); font-size: 11px; font-weight: 600; }
     .tooltip { position: absolute; top: 0; min-width: 168px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; pointer-events: none; }
     .tooltip .tt-date { color: var(--muted); }
     .tooltip .tt-main { font-size: 14px; margin: 2px 0 4px; }
@@ -88,7 +90,7 @@
 
     /* Signal cards */
     .signals-intro { margin: 0; color: var(--text-2); font-size: 14px; }
-    .signals { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    .signals { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     details.signal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
     details.signal summary { cursor: pointer; list-style: none; display: block; }
     details.signal summary::-webkit-details-marker { display: none; }
@@ -97,6 +99,7 @@
     .signal-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 16px; }
     .signal-fig { display: block; font: 800 30px/1 var(--font-display); }
     .signal-fig-label { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+    .signal-source { display: block; margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
     .signal-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; text-align: right; white-space: nowrap; }
     .signal-score .num { font-size: 24px; font-weight: 800; }
     .signal-unit { font-size: 13px; color: var(--muted); }
@@ -236,11 +239,11 @@
           <p class="chart-empty meta" hidden>Not enough history in this range yet.</p>
         </div>
         <p class="driver" id="driver"></p>
-        <p class="meta method">History is recalculated for each day since Oct 23, 2026 using today's method. Polymarket uses real daily prices; OpenRouter history is approximate (today's listed prices).</p>
+        <p class="meta method">History is recalculated for each day since Oct 23, 2026 using today's method. Polymarket uses real daily prices; OpenRouter history is approximate (today's listed prices). The tech valuation signal counts from Dec 1, 2026 (dashed line).</p>
       </section>
     </div>
 
-    <p class="signals-intro">Each signal is scored 0–100: 0 means no bubble signs, 100 means strong bubble signs. A high score isn't good or bad; it means that part of the AI market looks more bubble-like. The Burst Index is the average of the three.</p>
+    <p class="signals-intro">Each signal is scored 0–100: 0 means no bubble signs, 100 means strong bubble signs. A high score isn't good or bad; it means that part of the AI market looks more bubble-like. The Burst Index is the average of the four.</p>
     <section class="signals" id="signals"></section>
 
     <details class="card table-view">
@@ -275,7 +278,7 @@
 
     <footer class="meta">
       <p class="nia">Not investment advice.</p>
-      <p>Live data: Polymarket and OpenRouter public APIs; AI share of VC from Crunchbase (entered by hand); Congress trades via <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo</a>. Prototype scoring; the calm/frothy cutoffs are judgment calls.</p>
+      <p>Live data: Polymarket and OpenRouter public APIs; AI share of VC from Crunchbase and tech vs. market forward P/E from FactSet Earnings Insight (both entered by hand); Congress trades via <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo</a>. Prototype scoring; the calm/frothy cutoffs are judgment calls.</p>
     </footer>
   </main>
 

@@ -6,13 +6,17 @@ import {
   fetchPolymarketMarkets, polymarketSubScore,
   fetchOpenRouterModels, openRouterTrendAt,
   manualAt, manualSubScore,
+  VALUATION_SIGNAL, valuationAt, valuationPremium, valuationSubScore,
 } from "./signals.js";
 import { loadHistory, drawIndexChart, sparkline, todayIso, formatDate } from "./history.js";
 import { initCongressPanel } from "./congress.js";
 
 const RANGES = { "1W": 7, "1M": 30, "3M": 90, All: Infinity };
 const RANGE_WORDS = { "1W": "past week", "1M": "past month", "3M": "past 3 months" };
-const SHORT_NAMES = { polymarket: "Polymarket", openrouter: "OpenRouter", manual: "VC share" };
+const SHORT_NAMES = { polymarket: "Polymarket", openrouter: "OpenRouter", manual: "VC share", valuation: "Tech valuation" };
+// Method changes drawn on the history chart, so a step isn't read as a market move.
+const MARKERS = [{ date: VALUATION_SIGNAL.added, label: "Valuation signal added" }];
+const STALE_DAYS = 14; // a weekly figure older than this gets an "may be out of date" note
 let range = "1M";
 let state = null; // { rows, live }
 
@@ -28,9 +32,11 @@ async function loadAll() {
     polymarket: polymarketSubScore(markets.map((m) => m.yes)),
     openrouter: models ? openRouterTrendAt(models, Date.now() / 1000) : null,
     manual: manualAt(today),
+    valuation: valuationAt(today),
     errors: {
       polymarket: marketsResult.reason?.message || (markets.length ? null : "no markets loaded"),
       openrouter: modelsResult.reason?.message || "too few models to compare",
+      valuation: "no weekly figure entered yet",
     },
   };
 
@@ -40,17 +46,19 @@ async function loadAll() {
     polymarket: live.polymarket?.score ?? null,
     openrouter: live.openrouter?.score ?? null,
     manual: manualSubScore(live.manual),
+    valuation: valuationSubScore(live.valuation),
   };
   const todayRow = { date: today, ...sub, index: indexScore(sub) };
   if (rows.at(-1)?.date === today) rows[rows.length - 1] = todayRow;
   else rows.push(todayRow);
 
   // Only compare like with like: a past day counts toward the chart only if it
-  // has every signal today has (e.g. if price history fails to load, the
-  // history is left blank instead of showing a fake jump).
-  const todaySignals = SIGNALS.map((s) => s.id).filter((id) => Number.isFinite(todayRow[id]));
+  // has every signal today has that existed on that day (e.g. if price history
+  // fails to load, the history is left blank instead of showing a fake jump).
+  // A signal with a `since` date only applies from then on; the chart marks it.
+  const todaySignals = SIGNALS.filter((s) => Number.isFinite(todayRow[s.id]));
   for (const row of rows) {
-    if (todaySignals.some((id) => !Number.isFinite(row[id]))) row.index = null;
+    if (todaySignals.some((s) => (!s.since || row.date >= s.since) && !Number.isFinite(row[s.id]))) row.index = null;
   }
   return { rows, live };
 }
@@ -113,11 +121,12 @@ function renderHeadline(rows) {
     const change = document.createElement("span"); // red for down, green for up
     change.className = diff < 0 ? "down" : diff > 0 ? "up" : "";
     change.textContent = `${arrow(diff)} ${Math.abs(diff).toFixed(1)} pts (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)`;
-    delta.replaceChildren(change, ` · ${period}`);
+    const crossing = MARKERS.find((m) => first.date < m.date && last.date >= m.date);
+    delta.replaceChildren(change, ` · ${period}${crossing ? ` · includes the ${formatDate(crossing.date)} method change (a 4th signal was added)` : ""}`);
   } else {
     delta.textContent = "Not enough history for this range yet.";
   }
-  const loaded = ["polymarket", "openrouter", "manual"].filter((k) => Number.isFinite(last[k])).length;
+  const loaded = SIGNALS.filter((s) => Number.isFinite(last[s.id])).length;
   document.getElementById("updated").textContent =
     `${loaded} of ${SIGNALS.length} signals · Updated ${new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
 }
@@ -158,7 +167,12 @@ function describePoint(tooltip, row) {
   };
   add("tt-date", [[formatDate(row.date, true)]]);
   add("tt-main", [[fmtIndex(row.index), true], [` Burst Index · ${bandFor(row.index).name}`]]);
-  for (const s of SIGNALS) add("tt-row", [[String(fmtSub(row[s.id])), true], [` ${SHORT_NAMES[s.id]}`]]);
+  for (const s of SIGNALS) {
+    if (s.since && row.date < s.since) continue; // not part of the index yet on this day
+    add("tt-row", [[String(fmtSub(row[s.id])), true], [` ${SHORT_NAMES[s.id]}`]]);
+  }
+  const marker = MARKERS.find((m) => m.date === row.date);
+  if (marker) add("tt-row", [[`${marker.label} this day`]]);
 }
 
 function cardContent(id) {
@@ -197,6 +211,25 @@ function cardContent(id) {
         <p class="meta">How it's scored: 20% or less → 0 (no bubble signs); 80% or more → 100 (strong bubble signs); in between scales evenly. Source: ${escapeHtml(MANUAL_SIGNAL.source)}, ${escapeHtml(m.quarter)}, entered by hand each quarter.</p>`,
     };
   }
+  if (id === "valuation" && live.valuation) {
+    const v = live.valuation;
+    const premium = valuationPremium(v);
+    const rounded = Math.round(premium);
+    const ageDays = Math.round((Date.parse(todayIso()) - Date.parse(v.asOf)) / 86400000);
+    const stale = ageDays > STALE_DAYS ? ` · may be out of date (${ageDays} days old)` : "";
+    const sentence = Math.abs(rounded) < 1
+      ? "Tech stocks trade in line with the market"
+      : `Tech stocks trade about ${Math.abs(rounded)}% ${rounded > 0 ? "above" : "below"} the market`;
+    return {
+      figure: Math.abs(rounded) < 1 ? "±0%" : `${rounded > 0 ? "+" : "−"}${Math.abs(rounded)}%`,
+      figureLabel: `${sentence} (forward P/E ${v.techPE.toFixed(1)} vs. ${v.marketPE.toFixed(1)})`,
+      source: `${escapeHtml(VALUATION_SIGNAL.source)} · as of ${formatDate(v.asOf, true)}${stale}`,
+      body: `<p>Compares the forward 12-month P/E (price ÷ next year's expected earnings) of the S&P 500's information technology sector with the whole S&P 500.</p>
+        <ul>${VALUATION_SIGNAL.values.slice(0, 6).map((e) => `<li><a href="${escapeHtml(e.url)}" target="_blank" rel="noopener">As of ${formatDate(e.asOf, true)}${e.report ? ` (${escapeHtml(e.report)} report)` : ""}</a>: tech ${e.techPE.toFixed(1)} vs. market ${e.marketPE.toFixed(1)} (${valuationPremium(e) >= 0 ? "+" : "−"}${Math.abs(valuationPremium(e)).toFixed(1)}%)${e === v ? " (current)" : ""}</li>`).join("")}</ul>
+        <p class="meta">How it's scored: a premium of 0% or less → 0 (no bubble signs); +100% or more (twice the market's P/E) → 100 (strong bubble signs); in between scales evenly. Source: ${escapeHtml(VALUATION_SIGNAL.source)}, entered by hand each week. Part of the Burst Index since ${formatDate(VALUATION_SIGNAL.added, true)}.</p>
+        <p class="note">The tech sector includes NVIDIA, Microsoft, Broadcom, AMD, and Palantir, but not Alphabet, Meta, or Amazon (other sectors), so this is "tech", not strictly "AI".</p>`,
+    };
+  }
   return null;
 }
 
@@ -208,13 +241,13 @@ function renderCards(rows) {
     const score = today[s.id];
     const name = `<span class="signal-name">${escapeHtml(s.name)}</span><span class="signal-measures">${escapeHtml(s.measures)}</span>`;
     // Card face: real figure, score out of 100 with a bar, and a plain-English level.
-    const face = (figure, label, spark) => `${name}
-      <span class="signal-row"><span><span class="signal-fig num">${figure}</span><span class="signal-fig-label">${label}</span></span>
+    const face = (figure, label, spark, source = "") => `${name}
+      <span class="signal-row"><span><span class="signal-fig num">${figure}</span><span class="signal-fig-label">${label}</span>${source ? `<span class="signal-source">${source}</span>` : ""}</span>
         <span class="signal-score"><span><span class="num">${fmtSub(score)}</span><span class="signal-unit">/100</span></span>${spark}</span></span>
       <span class="score-bar"><i style="width:${Number.isFinite(score) ? Math.round(score) : 0}%"></i></span>
       <span class="signal-foot"><span class="signal-level">${signalLevel(score) || "Unavailable"}</span><span class="signal-more">Details</span></span>`;
     card.innerHTML = content
-      ? `<summary>${face(content.figure, content.figureLabel, sparkline(rows, s.id))}</summary>
+      ? `<summary>${face(content.figure, content.figureLabel, sparkline(rows, s.id), content.source)}</summary>
          <div class="signal-body">${content.body}</div>`
       : `<summary>${face("–", "Unavailable", "")}</summary>
          <div class="signal-body"><p class="meta">Could not load this signal (${escapeHtml(state.live.errors[s.id] || "unknown error")}). It is left out of the index.</p></div>`;
@@ -232,7 +265,7 @@ function renderTable(rows) {
 function render() {
   const rows = rowsInRange();
   renderHeadline(rows);
-  drawIndexChart(document.getElementById("chart"), rows, describePoint);
+  drawIndexChart(document.getElementById("chart"), rows, describePoint, MARKERS);
   renderDriver(rows);
   renderCards(rows);
   renderTable(rows);
@@ -310,7 +343,7 @@ async function main() {
   let resizeFrame;
   window.addEventListener("resize", () => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => state && drawIndexChart(document.getElementById("chart"), rowsInRange(), describePoint));
+    resizeFrame = requestAnimationFrame(() => state && drawIndexChart(document.getElementById("chart"), rowsInRange(), describePoint, MARKERS));
   });
 
   state = await loadAll();
