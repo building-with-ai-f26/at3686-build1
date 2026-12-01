@@ -74,14 +74,6 @@
       "party": "Democrat"
     },
     {
-      "name": "Alan Armstrong",
-      "first": "Alan",
-      "last": "Armstrong",
-      "chamber": "senate",
-      "state": "OK",
-      "party": "Republican"
-    },
-    {
       "name": "Jodey C. Arrington",
       "first": "Jodey",
       "last": "Arrington",
@@ -1722,7 +1714,7 @@
       "name": "Kevin Hern",
       "first": "Kevin",
       "last": "Hern",
-      "chamber": "house",
+      "chamber": "senate",
       "state": "OK",
       "party": "Republican"
     },
@@ -3868,6 +3860,14 @@
       "last": "Taylor",
       "chamber": "house",
       "state": "OH",
+      "party": "Republican"
+    },
+    {
+      "name": "Kevin Hern",
+      "first": "Mark",
+      "last": "Tedford",
+      "chamber": "house",
+      "state": "OK",
       "party": "Republican"
     },
     {

@@ -182,7 +182,6 @@
     "CA34": "Democrat",
     "TX27": "Republican",
     "OH12": "Republican",
-    "OK01": "Republican",
     "NY25": "Democrat",
     "PA05": "Democrat",
     "HI01": "Democrat",
@@ -439,7 +438,8 @@
     "NJ11": "Democrat",
     "CA01": "Republican",
     "GA13": "Democrat",
-    "CA14": "Democrat"
+    "CA14": "Democrat",
+    "OK01": "Republican"
   },
   "senate": {
     "WA": {
@@ -554,7 +554,7 @@
     },
     "OK": {
       "lankford": "Republican",
-      "armstrong": "Republican"
+      "hern": "Republican"
     },
     "UT": {
       "lee": "Republican",

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T20:54:44.257Z",
+  "generated_at": "2026-12-01T03:51:32.062Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,19 +17,19 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-08-31",
+    "first_transaction": "2026-09-10",
     "last_transaction": "2026-11-05",
     "last_disclosure": "2026-11-24"
   },
   "totals": {
-    "trades": 42,
+    "trades": 41,
     "buys": 18,
-    "sells": 24,
+    "sells": 23,
     "exchanges": 0,
     "unmatched_party": 0
   },
   "disclosure_lag_days": {
-    "median": 20.5,
+    "median": 20,
     "max": 68,
     "over_45": 1
   },
@@ -49,11 +49,11 @@
       "chamber": "house",
       "party": "Republican",
       "buys": 9,
-      "sells": 19,
+      "sells": 18,
       "buy_amount_low": 9009,
       "buy_amount_high": 135000,
-      "sell_amount_low": 458019,
-      "sell_amount_high": 1195000,
+      "sell_amount_low": 457018,
+      "sell_amount_high": 1180000,
       "open_ended": 0
     },
     {
@@ -83,11 +83,11 @@
     {
       "ticker": "NVDA",
       "buys": 5,
-      "sells": 7,
+      "sells": 6,
       "buy_amount_low": 5005,
       "buy_amount_high": 75000,
-      "sell_amount_low": 21007,
-      "sell_amount_high": 140000,
+      "sell_amount_low": 20006,
+      "sell_amount_high": 125000,
       "open_ended": 0
     },
     {
