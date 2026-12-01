@@ -94,16 +94,17 @@ function renderChart(summary) {
   const bar = (side, g) => {
     const count = side === "buy" ? g.buys : g.sells;
     const amount = summary.filtered ? "" : `, ${range(g[`${side}_amount_low`], g[`${side}_amount_high`], g.open_ended > 0)} disclosed`;
-    const label = `${groupLabel(g)}: ${count} ${side}${count === 1 ? "" : "s"}${amount}`;
+    const word = side === "buy" ? "purchase" : "sale";
+    const label = `${groupLabel(g)}: ${count} ${word}${count === 1 ? "" : "s"}${amount}`;
     return `<div class="cg-half cg-${side}">
         <span class="cg-bar" style="width:${(count / max) * 100}%" tabindex="0" aria-label="${escapeHtml(label)}" data-tip="${escapeHtml(label)}"></span>
         <span class="cg-count">${count}</span>
       </div>`;
   };
   return `<div class="cg-legend" aria-hidden="true">
-      <span><i class="cg-key cg-key-sell"></i>Sells</span><span><i class="cg-key cg-key-buy"></i>Buys</span>
+      <span><i class="cg-key cg-key-sell"></i>Sales</span><span><i class="cg-key cg-key-buy"></i>Purchases</span>
     </div>
-    <div class="cg-chart" role="group" aria-label="Buys and sells of AI stocks by chamber and party">
+    <div class="cg-chart" role="group" aria-label="Sales and purchases of AI stocks by chamber and party">
       ${groups.map((g) => `<div class="cg-row"><div class="cg-label">${escapeHtml(groupLabel(g))}</div>${bar("sell", g)}${bar("buy", g)}</div>`).join("")}
     </div>`;
 }
@@ -112,7 +113,7 @@ function renderTables(summary) {
   if (summary.filtered) {
     const rows = summary.by_group.map((g) => `<tr><td>${escapeHtml(groupLabel(g))}</td><td>${g.buys}</td><td>${g.sells}</td></tr>`).join("");
     return `<details class="cg-tables"><summary>Show table</summary>
-      <div class="table-scroll"><table><thead><tr><th>Group</th><th>Buys</th><th>Sells</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-scroll"><table><thead><tr><th>Group</th><th>Purchases</th><th>Sales</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="meta">With a size filter on, only counts are shown: no amounts or tickers, so small groups can't be traced to a single trade.</p>
     </details>`;
   }
@@ -124,20 +125,54 @@ function renderTables(summary) {
     .map((t) => `<tr><td>${escapeHtml(t.ticker)}</td><td>${t.buys}</td><td>${t.sells}</td></tr>`)
     .join("");
   return `<details class="cg-tables"><summary>Show tables</summary>
-      <div class="table-scroll"><table><thead><tr><th>Group</th><th>Buys</th><th>Sells</th><th>Buy amounts</th><th>Sell amounts</th></tr></thead><tbody>${groupRows}</tbody></table></div>
-      <div class="table-scroll"><table><thead><tr><th>Ticker</th><th>Buys</th><th>Sells</th></tr></thead><tbody>${tickerRows}</tbody></table></div>
+      <div class="table-scroll"><table><thead><tr><th>Group</th><th>Purchases</th><th>Sales</th><th>Purchase amounts</th><th>Sale amounts</th></tr></thead><tbody>${groupRows}</tbody></table></div>
+      <div class="table-scroll"><table><thead><tr><th>Ticker</th><th>Purchases</th><th>Sales</th></tr></thead><tbody>${tickerRows}</tbody></table></div>
     </details>`;
 }
 
-function renderNotes(summary) {
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// One plain-English takeaway for the top of the panel, from the full (unfiltered) summary.
+function renderTakeaway(summary) {
   const t = summary.totals;
-  const lag = summary.disclosure_lag_days;
+  const sales = `<strong class="sales">${plural(t.sells, "sale")}</strong>`;
+  const purchases = `<strong class="purchases">${plural(t.buys, "purchase")}</strong>`;
+  let text = t.sells > t.buys
+    ? `Over the last ~3 months, members of Congress sold more AI stock than they bought: ${sales} vs. ${purchases}.`
+    : t.buys > t.sells
+      ? `Over the last ~3 months, members of Congress bought more AI stock than they sold: ${purchases} vs. ${sales}.`
+      : `Over the last ~3 months, members of Congress bought and sold AI stock evenly: ${purchases} and ${sales}.`;
+  // The group behind most of the bigger side, if one group made at least half of it.
+  const side = t.sells >= t.buys ? "sells" : "buys";
+  const top = summary.by_group.filter((g) => g.party !== "Unknown").sort((a, b) => b[side] - a[side])[0];
+  if (top && t[side] > 1 && top[side] * 2 >= t[side]) {
+    text += ` ${CHAMBER[top.chamber] || ""} ${PARTY_PLURAL[top.party] || ""} made ${top[side]} of the ${plural(t[side], side === "sells" ? "sale" : "purchase")}.`;
+  }
+  // Large trades (low end of the disclosed range ≥ $15,001).
+  const large = summary.amount_filters?.find((f) => f.min === AMOUNT_FILTERS[0].min)?.totals;
+  if (large?.trades) {
+    const n = large.trades;
+    if (large.sells === n) text += n === 1 ? " The only disclosed trade of $15K or more was a sale." : ` Every disclosed trade of $15K or more (${n}) was a sale.`;
+    else if (large.buys === n) text += n === 1 ? " The only disclosed trade of $15K or more was a purchase." : ` Every disclosed trade of $15K or more (${n}) was a purchase.`;
+    else text += ` Of the ${n} disclosed trades of $15K or more, ${large.sells} ${large.sells === 1 ? "was a sale" : "were sales"}.`;
+  }
+  return text;
+}
+
+function renderTotals(summary) {
+  const t = summary.totals;
   const allBuys = summary.by_group.reduce((s, g) => [s[0] + g.buy_amount_low, s[1] + g.buy_amount_high], [0, 0]);
   const allSells = summary.by_group.reduce((s, g) => [s[0] + g.sell_amount_low, s[1] + g.sell_amount_high], [0, 0]);
-  return `<p class="cg-totals">${summary.filtered ? `Trades of <strong>${escapeHtml(sizeLabel())}</strong>: ` : ""}<strong>${t.trades}</strong> disclosed trade${t.trades === 1 ? "" : "s"}: <strong>${t.buys}</strong> buy${t.buys === 1 ? "" : "s"}, <strong>${t.sells}</strong> sell${t.sells === 1 ? "" : "s"}${t.exchanges ? `, ${t.exchanges} exchange${t.exchanges === 1 ? "" : "s"}` : ""}.${
+  return `<p class="cg-totals">${summary.filtered ? `Trades of <strong>${escapeHtml(sizeLabel())}</strong>: ` : ""}<strong>${t.trades}</strong> disclosed trade${t.trades === 1 ? "" : "s"}: <strong>${plural(t.buys, "purchase")}</strong>, <strong>${plural(t.sells, "sale")}</strong>${t.exchanges ? `, ${plural(t.exchanges, "exchange")}` : ""}.${
       summary.filtered ? "" : `
-      Disclosed amounts: buys ${usd(allBuys[0])}–${usd(allBuys[1])}, sells ${usd(allSells[0])}–${usd(allSells[1])}.`}</p>
-    <ul class="cg-notes meta">
+      Disclosed amounts: purchases ${usd(allBuys[0])}–${usd(allBuys[1])}, sales ${usd(allSells[0])}–${usd(allSells[1])}.`}</p>`;
+}
+
+// Caveats for the collapsed "About this data" section.
+function renderAbout(summary) {
+  const t = summary.totals;
+  const lag = summary.disclosure_lag_days;
+  return `<ul class="cg-notes">
       <li><strong>Up to 45 days late by law.</strong> Members have up to 45 days to disclose a trade, so recent trades may not appear yet.${
         Number.isFinite(lag.median) ? ` In this data the median gap from trade to disclosure was ${Math.round(lag.median)} days (longest ${Math.round(lag.max)}).` : ""}
         Trades from ${fmtDate(summary.window.first_transaction, false)} to ${fmtDate(summary.window.last_transaction)}; latest disclosure ${fmtDate(summary.window.last_disclosure)}.</li>
@@ -363,8 +398,12 @@ export async function initCongressPanel() {
       const view = viewFor(summary);
       summaryEl.innerHTML = (view.totals.trades
         ? renderChart(view)
-        : searchMessage(`No disclosed AI-stock trades of ${sizeLabel()} in this window.`)) + renderNotes(view) + renderTables(view);
+        : searchMessage(`No disclosed AI-stock trades of ${sizeLabel()} in this window.`)) + renderTotals(view) + renderTables(view);
     };
+    const takeawayEl = document.getElementById("cg-takeaway");
+    takeawayEl.innerHTML = renderTakeaway(summary);
+    takeawayEl.hidden = false;
+    document.getElementById("cg-about-notes").innerHTML = renderAbout(summary);
     renderSummary();
     // The filter needs the precomputed size counts, so it only appears when the summary has them.
     if (summary.amount_filters?.length) {
@@ -381,7 +420,7 @@ export async function initCongressPanel() {
       });
     }
   } else {
-    summaryEl.innerHTML = searchMessage("The buys/sells summary isn't available yet. It updates once a day. Member search below works now.");
+    summaryEl.innerHTML = searchMessage("The sales vs. purchases summary isn't available yet. It updates once a day. Member search below works now.");
   }
 
   // Skip a search identical to the one already on screen (same words, same mode).

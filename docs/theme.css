@@ -1,0 +1,75 @@
+/* Burst or Not design tokens, shared by the app (docs/app/) and the Product Page.
+   Dark "clean fintech" theme. Text colors are at least 7:1 against --card.
+   Green/red (--up / --down) mean only up/down and purchase/sale, never decoration. */
+
+/* Self-hosted fonts (Latin subset, variable weights; SIL Open Font License, see fonts/LICENSE-*.txt).
+   Self-hosting keeps visitors' requests off third-party font servers. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("fonts/manrope-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+  /* surfaces */
+  --bg: #0b0d12;          /* page: near-black, slightly cool */
+  --card: #131722;        /* cards: one step lighter */
+  --card-2: #1a1f2c;      /* insets inside cards */
+  --border: #262c3a;
+  --grid: #222838;
+  --axis: #343b4f;
+  --hover: rgba(255, 255, 255, 0.05);
+  /* text */
+  --text: #eef1f7;        /* 15.8:1 on --card */
+  --text-2: #c8cede;      /* 11.4:1 */
+  --muted: #a3abbd;       /*  7.8:1, small labels only */
+  /* accent */
+  --accent: #9b8cff;      /* marks, bars, active controls */
+  --accent-text: #b4a9ff; /* links and accent text (8.6:1) */
+  --accent-soft: rgba(155, 140, 255, 0.14);
+  --on-accent: #0b0d12;   /* text on an --accent fill */
+  /* meaning colors */
+  --up: #34d399;          /* up, purchases */
+  --down: #f87171;        /* down, sales */
+  /* score bands: one violet ramp, light = more froth */
+  --band-fearful: #3f437a;
+  --band-cautious: #5254a8;
+  --band-neutral: #6c64d2;
+  --band-hot: #8b7cf2;
+  --band-frothy: #b4a9ff;
+  /* type and shape */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+}
+h1, h2, h3, .num { font-family: var(--font-display); }
+/* Tabular (equal-width) digits everywhere. The `font:` shorthand used in component styles resets
+   numeric features to normal, so this one rule is !important on purpose. */
+* { font-variant-numeric: tabular-nums !important; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -13,120 +13,69 @@
 
   <script src="../posthog.js"></script>
 
+  <link rel="stylesheet" href="../theme.css" />
   <style>
-    /* Dark theme only. Values follow the dataviz reference palette (dark column). */
-    :root {
-      color-scheme: dark;
-      --page: #0d0d0d;
-      --surface: #1a1a19;
-      --border: rgba(255, 255, 255, 0.10);
-      --text: #f0efec;
-      --text-2: #c3c2b7;
-      --muted: #898781;
-      --grid: #2c2c2a;
-      --axis: #383835;
-      --accent: #3987e5;
-      --hover: rgba(255, 255, 255, 0.06);
-      /* Band dots: diverging blue (Fearful) → gray (Neutral) → red (Frothy). Always paired with the band name. */
-      --band-fearful: #3987e5;
-      --band-cautious: #86b6ef;
-      --band-neutral: #898781;
-      --band-hot: #ec835a;
-      --band-frothy: #e66767;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--page);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1.5;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 20px 16px 0;
-    }
-    .brand { font-weight: 700; letter-spacing: -0.01em; }
-    main { max-width: 880px; margin: 0 auto; padding: 16px 16px 64px; }
+    /* Layout and components for the app. Colors, fonts, and radii come from ../theme.css. */
+    .topbar { max-width: 1080px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 800 18px var(--font-display); }
+    .brand i { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .topbar .meta { color: var(--text-2); }
+    main { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    /* minmax(0, …) lets wide tables scroll inside their card instead of widening the page. */
     .meta { font-size: 13px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card-title { font: 700 15px var(--font-display); color: var(--text-2); margin: 0; }
+    .hrow { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 
-    /* Range tabs: one row above everything they scope. */
-    .ranges { display: flex; gap: 4px; margin-bottom: 12px; }
-    .ranges button {
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-2);
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 4px 12px;
-      cursor: pointer;
-    }
-    .ranges button:hover { background: var(--hover); }
-    .ranges button[aria-pressed="true"] { color: var(--text); background: var(--surface); border-color: var(--border); }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .headline { margin: 0 0 14px; font-size: 16px; line-height: 1.45; color: var(--text-2); }
-    .headline strong { color: var(--text); }
-    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .hero { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 2px; }
-    .hero-value { font-size: 56px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }
-    .band-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--text-2); }
-    .band-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
-    .delta { font-size: 15px; color: var(--text-2); margin-top: 4px; }
-    .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    /* Buttons */
     .refresh {
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 14px;
-      cursor: pointer;
+      font: 600 14px var(--font-body); color: var(--text); background: var(--card-2);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 16px; cursor: pointer;
     }
     .refresh:hover { background: var(--hover); }
     .refresh:disabled { opacity: 0.6; cursor: wait; }
     .refresh[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
-    .refresh[aria-disabled="true"]:hover { background: transparent; }
+    .refresh[aria-disabled="true"]:hover { background: var(--card-2); }
+    .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+    .primary:hover { background: var(--accent-text); }
 
-    .chart { position: relative; margin-top: 16px; min-height: 260px; border-radius: 6px; outline-offset: 4px; }
+    /* Overview: gauge card + history card */
+    .overview { display: grid; gap: 16px; grid-template-columns: 360px minmax(0, 1fr); }
+    .gauge-card { text-align: center; }
+    .gauge-card .card-title { text-align: left; }
+    #gauge { display: block; width: 100%; max-width: 300px; margin: 10px auto 0; }
+    #gauge .seg { fill: none; stroke-width: 16; }
+    #gauge .needle { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+    #gauge .hub { fill: var(--text); }
+    #gauge text { font: 500 11px var(--font-body); fill: var(--muted); }
+    .hero-value { display: block; font: 800 56px/1 var(--font-display); letter-spacing: -0.02em; margin-top: 2px; }
+    .band-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 13px; }
+    .band-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .headline { margin: 14px 4px 0; font-size: 15px; color: var(--text-2); }
+    .headline strong { color: var(--text); }
+    .delta { margin-top: 6px; font-size: 13px; color: var(--text-2); }
+    .delta .down { color: var(--down); font-weight: 600; }
+    .delta .up { color: var(--up); font-weight: 600; }
+    .refresh-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
+    .scale-note { margin: 14px 0 0; text-align: left; }
+
+    .ranges { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .ranges button { font: 600 12.5px var(--font-body); color: var(--text-2); background: transparent; border: 0; border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+    .ranges button:hover { background: var(--hover); }
+    .ranges button[aria-pressed="true"] { color: var(--text); background: var(--card-2); box-shadow: inset 0 0 0 1px var(--border); }
+
+    .chart { position: relative; margin-top: 12px; min-height: 260px; border-radius: 6px; outline-offset: 4px; }
     .chart svg { display: block; transition: opacity 0.2s; }
     .refreshing .chart svg { opacity: 0.5; }
     .chart .grid { stroke: var(--grid); stroke-width: 1; }
     .chart .axis { stroke: var(--axis); stroke-width: 1; }
     .chart .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
     .chart .band-label { fill: var(--muted); font-size: 11px; }
-    .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .chart .area { fill: var(--accent); opacity: 0.1; }
-    .chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+    .chart .line { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+    .chart .area { fill: var(--accent); opacity: 0.12; }
+    .chart .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
     .chart .crosshair { stroke: var(--text-2); stroke-width: 1; }
-    .tooltip {
-      position: absolute;
-      top: 0;
-      min-width: 168px;
-      padding: 8px 10px;
-      background: var(--page);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12px;
-      pointer-events: none;
-    }
+    .tooltip { position: absolute; top: 0; min-width: 168px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; pointer-events: none; }
     .tooltip .tt-date { color: var(--muted); }
     .tooltip .tt-main { font-size: 14px; margin: 2px 0 4px; }
     .tooltip strong { color: var(--text); font-weight: 600; }
@@ -137,27 +86,34 @@
     .driver strong { color: var(--text); font-weight: 600; }
     .method { margin: 6px 0 0; }
 
-    .signals { display: grid; gap: 10px; margin-bottom: 16px; }
-    details.signal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    details.signal summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 14px; }
+    /* Signal cards */
+    .signals-intro { margin: 0; color: var(--text-2); font-size: 14px; }
+    .signals { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    details.signal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    details.signal summary { cursor: pointer; list-style: none; display: block; }
     details.signal summary::-webkit-details-marker { display: none; }
-    details.signal summary::after { content: "▸"; color: var(--muted); }
-    details.signal[open] summary::after { content: "▾"; }
-    .signal-text { flex: 1; min-width: 0; }
-    .signal-name { font-weight: 600; }
-    .signal-measures { display: inline-block; margin: 2px 0 4px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
-    .signal-figure { font-size: 15px; color: var(--text); }
-    .signal-score { font-size: 22px; font-weight: 600; min-width: 2.2em; text-align: right; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
-    .signal-unit { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 2px; }
-    .signal-level { font-size: 11px; font-weight: 500; color: var(--text-2); max-width: 7.5em; margin-top: 2px; }
-    .scale-note { margin: -6px 0 14px; }
-    .signals-intro { margin: 0 0 8px; }
+    .signal-name { display: block; font: 700 16px var(--font-display); }
+    .signal-measures { display: block; margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+    .signal-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 16px; }
+    .signal-fig { display: block; font: 800 30px/1 var(--font-display); }
+    .signal-fig-label { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+    .signal-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; text-align: right; white-space: nowrap; }
+    .signal-score .num { font-size: 24px; font-weight: 800; }
+    .signal-unit { font-size: 13px; color: var(--muted); }
+    .score-bar { display: block; height: 8px; margin-top: 12px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; }
+    .score-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+    .signal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+    .signal-level { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
+    .signal-more { font-size: 13px; font-weight: 600; color: var(--accent-text); }
+    .signal-more::after { content: " ▸"; }
+    details.signal[open] .signal-more::after { content: " ▾"; }
+    .spark { flex: none; }
     .spark path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
-    .spark circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-    .signal-body { margin-top: 10px; font-size: 14px; color: var(--text-2); }
+    .spark circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+    .signal-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
     .signal-body ul { padding-left: 18px; margin: 6px 0; }
+    .signal-body p { margin: 6px 0; }
     .note { font-size: 13px; color: var(--muted); font-style: italic; }
-    a { color: #86b6ef; }
 
     details.table-view summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-2); }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -165,148 +121,149 @@
     th:first-child, td:first-child { text-align: left; }
     th { color: var(--muted); font-weight: 600; }
     .table-scroll { overflow-x: auto; }
-    footer { margin-top: 8px; }
+    footer { text-align: center; }
 
-    /* Capitol Hill AI trades. Buys/sells use validated categorical slots 1 and 2 (dark). */
-    :root { --buy: #3987e5; --sell: #d95926; --exchange: #898781; }
-    .cg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
-    .cg-head h2 { margin: 0; font-size: 18px; }
-    .cg-sub { margin: 4px 0 16px; }
-    .cg-filter { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
+    /* Capitol Hill AI trades: purchases green, sales red (meaning colors from the theme). */
+    :root { --buy: var(--up); --sell: var(--down); --exchange: var(--muted); }
+    .cg-head h2 { margin: 0; font: 800 20px var(--font-display); }
+    .cg-head .meta { color: var(--text-2); }
+    .cg-takeaway { margin: 16px 0; padding: 14px 16px; background: var(--card-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; font-size: 16px; line-height: 1.55; }
+    .cg-takeaway[hidden] { display: none; }
+    .cg-takeaway strong { color: var(--text); }
+    .cg-takeaway .sales { color: var(--sell); }
+    .cg-takeaway .purchases { color: var(--buy); }
+    .cg-filter { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
     .cg-filter-label { font-size: 13px; color: var(--text-2); }
-    .cg-filter-buttons { flex-wrap: wrap; margin-bottom: 0; }
-    .cg-filter-note { margin: 6px 0 16px; }
+    .cg-filter-buttons { display: flex; gap: 6px; flex-wrap: wrap; background: none; border: 0; padding: 0; }
+    .cg-filter-buttons button { font: 600 13px var(--font-body); background: transparent; border: 1px solid var(--border); color: var(--text-2); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .cg-filter-buttons button:hover { background: var(--hover); }
+    .cg-filter-buttons button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: none; }
+    .cg-filter-note { margin: 6px 0 14px; }
     .cg-legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
-    .cg-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .cg-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
     .cg-key-buy { background: var(--buy); }
     .cg-key-sell { background: var(--sell); }
     .cg-key-exchange { background: var(--exchange); }
-    .cg-chart { display: grid; gap: 8px; }
-    .cg-row { display: grid; grid-template-columns: minmax(120px, 170px) 1fr 1fr; align-items: center; }
-    .cg-label { font-size: 13px; color: var(--text-2); padding-right: 8px; }
-    .cg-half { display: flex; align-items: center; gap: 6px; height: 22px; }
-    .cg-sell { flex-direction: row-reverse; border-right: 1px solid var(--axis); padding-right: 2px; }
-    .cg-buy { padding-left: 2px; }
-    .cg-bar { position: relative; height: 16px; min-width: 2px; outline-offset: 2px; }
-    .cg-sell .cg-bar { background: var(--sell); border-radius: 4px 0 0 4px; }
-    .cg-buy .cg-bar { background: var(--buy); border-radius: 0 4px 4px 0; }
-    .cg-count { font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cg-chart { display: grid; }
+    .cg-row { display: grid; grid-template-columns: minmax(120px, 170px) 1fr 1fr; align-items: center; padding: 8px 0; border-top: 1px solid var(--grid); }
+    .cg-label { font-size: 14px; font-weight: 600; color: var(--text); padding-right: 8px; }
+    .cg-half { display: flex; align-items: center; gap: 8px; height: 22px; }
+    .cg-sell { flex-direction: row-reverse; border-right: 2px solid var(--border); padding-right: 3px; }
+    .cg-buy { padding-left: 3px; }
+    .cg-bar { position: relative; height: 18px; min-width: 2px; outline-offset: 2px; }
+    .cg-sell .cg-bar { background: var(--sell); border-radius: 6px 0 0 6px; }
+    .cg-buy .cg-bar { background: var(--buy); border-radius: 0 6px 6px 0; }
+    .cg-count { font: 700 14px var(--font-display); color: var(--text); min-width: 2ch; text-align: center; }
     .cg-bar:hover::after, .cg-bar:focus::after {
-      content: attr(data-tip);
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 0;
-      z-index: 2;
-      width: max-content;
-      max-width: 260px;
-      padding: 6px 8px;
-      background: var(--page);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 12px;
-      pointer-events: none;
+      content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 2; width: max-content; max-width: 260px;
+      padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 12px; pointer-events: none;
     }
     .cg-sell .cg-bar:hover::after, .cg-sell .cg-bar:focus::after { left: auto; right: 0; }
-    .cg-totals { font-size: 14px; color: var(--text-2); margin: 16px 0 6px; }
+    .cg-totals { font-size: 14px; color: var(--text-2); margin: 14px 0 6px; }
     .cg-totals strong { color: var(--text); }
-    .cg-notes { padding-left: 18px; margin: 0 0 12px; }
+    .cg-tables { margin-top: 6px; }
+    .cg-tables summary, .cg-about summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
+    .cg-about { margin-top: 16px; padding: 10px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; }
+    .cg-about p { margin: 8px 0; color: var(--text-2); font-size: 14px; }
+    .cg-notes { padding-left: 18px; margin: 0 0 4px; color: var(--text-2); font-size: 14px; }
     .cg-notes li { margin-bottom: 4px; }
-    .cg-notes strong { color: var(--text-2); }
-    .cg-tables summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-2); }
-    .cg-search { margin-top: 20px; border-top: 1px solid var(--grid); padding-top: 16px; }
-    .cg-search label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .cg-notes strong { color: var(--text); }
+    .cg-search { margin-top: 18px; }
+    .cg-search label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
     .cg-search-row { display: flex; gap: 8px; }
-    .cg-search input {
-      flex: 1;
-      min-width: 0;
-      font: inherit;
-      color: var(--text);
-      background: var(--page);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-    .cg-search .refresh { margin: 0; }
+    .cg-search input { flex: 1; min-width: 0; font: 15px var(--font-body); color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+    .cg-search input::placeholder { color: var(--muted); }
+    .cg-search .refresh { margin: 0; border-radius: 12px; }
     .cg-hint { margin: 6px 0 0; }
     .cg-suggest-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .cg-suggest-list .refresh { margin: 0; }
-    .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
-    .cg-message { margin: 12px 0 0; }
+    .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+    .cg-message { margin: 12px 0 0; color: var(--text-2); }
     .cg-member { margin-top: 16px; }
     .cg-member-name { font-weight: 600; }
+    .cg-member .meta { color: var(--text-2); }
     .cg-member td:nth-child(2), .cg-member th:nth-child(2) { text-align: left; }
 
+    @media (max-width: 900px) {
+      .overview { grid-template-columns: minmax(0, 1fr); }
+      .signals { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 560px) {
-      .cg-row { grid-template-columns: 1fr 1fr; row-gap: 2px; }
+      .cg-row { grid-template-columns: 1fr 1fr; row-gap: 4px; }
       .cg-label { grid-column: 1 / -1; }
-      .hero-value { font-size: 48px; }
-      .hero-side { align-items: flex-start; }
+      .hero-value { font-size: 50px; }
       .spark { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Burst or Not</div>
+    <div class="brand"><i aria-hidden="true"></i>Burst or Not</div>
     <div class="meta">AI froth index · Not investment advice · Congress data via <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo</a> · Sessions are recorded for product research (typing is hidden)</div>
   </header>
 
   <main>
-    <div class="ranges" role="group" aria-label="Time range" id="ranges">
-      <button type="button" data-range="1W" aria-pressed="false">1W</button>
-      <button type="button" data-range="1M" aria-pressed="true">1M</button>
-      <button type="button" data-range="3M" aria-pressed="false">3M</button>
-      <button type="button" data-range="All" aria-pressed="false">All</button>
-    </div>
-
-    <section class="panel" id="overview" aria-live="polite">
-      <p class="headline" id="headline">Loading the Burst Index…</p>
-      <p class="meta scale-note">Scale 0–100, from Fearful to Cautious, Neutral, Hot, and Frothy. "Frothy" means bubble-like: prices and excitement running far ahead of real results.</p>
-      <div class="hero-row">
-        <div>
-          <div class="eyebrow">Burst Index</div>
-          <div class="hero">
-            <span class="hero-value" id="value">–</span>
-            <span class="band-chip"><span class="band-dot" id="band-dot"></span><span id="band-name">Loading signals…</span></span>
-          </div>
-          <div class="delta" id="delta">&nbsp;</div>
-        </div>
-        <div class="hero-side">
+    <div class="overview" id="overview" aria-live="polite">
+      <section class="card gauge-card">
+        <h2 class="card-title">Burst Index today</h2>
+        <svg id="gauge" viewBox="0 0 300 168" role="img" aria-label="Burst Index gauge"></svg>
+        <span class="hero-value num" id="value">–</span>
+        <span class="band-pill"><span class="band-dot" id="band-dot"></span><span id="band-name">Loading signals…</span></span>
+        <p class="headline" id="headline">Loading the Burst Index…</p>
+        <div class="delta" id="delta">&nbsp;</div>
+        <div class="refresh-row">
           <button class="refresh" id="refresh" type="button" disabled>Refresh signals</button>
           <div class="meta" id="updated"></div>
         </div>
-      </div>
-      <div class="chart" id="chart" tabindex="0" aria-label="Burst Index history chart. Use left and right arrow keys to move between days. The same data is in the data table below.">
-        <div class="tooltip" hidden></div>
-        <p class="chart-empty meta" hidden>Not enough history in this range yet.</p>
-      </div>
-      <p class="driver" id="driver"></p>
-      <p class="meta method">History is recalculated for each day since Oct 23, 2026 using today's method. Polymarket uses real daily prices; OpenRouter history is approximate (today's listed prices).</p>
-    </section>
+        <p class="meta scale-note">Scale 0–100, from Fearful to Cautious, Neutral, Hot, and Frothy. "Frothy" means bubble-like: prices and excitement running far ahead of real results.</p>
+      </section>
 
-    <p class="meta signals-intro">Each signal is scored 0–100: 0 means no bubble signs, 100 means strong bubble signs. A high score isn't good or bad; it means that part of the AI market looks more bubble-like. The Burst Index is the average of the three.</p>
+      <section class="card">
+        <div class="hrow">
+          <h2 class="card-title">History</h2>
+          <div class="ranges" role="group" aria-label="Time range" id="ranges">
+            <button type="button" data-range="1W" aria-pressed="false">1W</button>
+            <button type="button" data-range="1M" aria-pressed="true">1M</button>
+            <button type="button" data-range="3M" aria-pressed="false">3M</button>
+            <button type="button" data-range="All" aria-pressed="false">All</button>
+          </div>
+        </div>
+        <div class="chart" id="chart" tabindex="0" aria-label="Burst Index history chart. Use left and right arrow keys to move between days. The same data is in the data table below.">
+          <div class="tooltip" hidden></div>
+          <p class="chart-empty meta" hidden>Not enough history in this range yet.</p>
+        </div>
+        <p class="driver" id="driver"></p>
+        <p class="meta method">History is recalculated for each day since Oct 23, 2026 using today's method. Polymarket uses real daily prices; OpenRouter history is approximate (today's listed prices).</p>
+      </section>
+    </div>
+
+    <p class="signals-intro">Each signal is scored 0–100: 0 means no bubble signs, 100 means strong bubble signs. A high score isn't good or bad; it means that part of the AI market looks more bubble-like. The Burst Index is the average of the three.</p>
     <section class="signals" id="signals"></section>
 
-    <details class="panel table-view">
+    <details class="card table-view">
       <summary>Show data table</summary>
       <div class="table-scroll" id="table"></div>
     </details>
 
-    <section class="panel" id="congress" aria-labelledby="cg-title">
-      <div class="cg-head">
+    <section class="card" id="congress" aria-labelledby="cg-title">
+      <div class="hrow cg-head">
         <h2 id="cg-title">Capitol Hill AI trades</h2>
         <div class="meta">Data via <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo</a> · Not investment advice</div>
       </div>
-      <p class="meta cg-sub">Disclosed stock trades by members of Congress in AI stocks over the last ~3 months, across all members. Context only: not part of the Burst Index.</p>
+      <p class="cg-takeaway" id="cg-takeaway" hidden></p>
       <div id="cg-filter" hidden></div>
       <div id="cg-summary"><p class="meta cg-message">Loading…</p></div>
+      <details class="cg-about">
+        <summary>About this data</summary>
+        <p>Disclosed stock trades by members of Congress in AI stocks over the last ~3 months, across all members. Context only: not part of the Burst Index.</p>
+        <div id="cg-about-notes"></div>
+      </details>
 
       <form class="cg-search" id="cg-search" role="search">
-        <label for="cg-query">Search a member</label>
+        <label for="cg-query">Look up a member</label>
         <div class="cg-search-row">
-          <input id="cg-query" name="member" type="search" placeholder="e.g. Pelosi" autocomplete="off" maxlength="60" />
-          <button class="refresh" type="submit">Search</button>
+          <input id="cg-query" name="member" type="search" placeholder="Last name, e.g. Pelosi" autocomplete="off" maxlength="60" />
+          <button class="refresh primary" type="submit">Search</button>
         </div>
         <p class="meta cg-hint">Last name works best, for example Pelosi or Cruz.</p>
       </form>
