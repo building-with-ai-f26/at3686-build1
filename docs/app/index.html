@@ -102,6 +102,8 @@
     }
     .refresh:hover { background: var(--hover); }
     .refresh:disabled { opacity: 0.6; cursor: wait; }
+    .refresh[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+    .refresh[aria-disabled="true"]:hover { background: transparent; }
 
     .chart { position: relative; margin-top: 16px; min-height: 260px; border-radius: 6px; outline-offset: 4px; }
     .chart svg { display: block; transition: opacity 0.2s; }

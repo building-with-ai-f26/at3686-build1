@@ -38,6 +38,12 @@ If a crowd vote is added later, it will use Supabase with Row Level Security and
 - Actions are pinned to exact commit SHAs, with the version in a comment.
 - The workflow uses no third-party packages; the script has no dependencies.
 
+## AI calls and rate limits
+
+- **No AI model is called.** The app never sends anything to an AI model. OpenRouter is used only for its public model price list (`/api/v1/models`), which needs no key.
+- **Client-side courtesy throttles:** "Refresh signals" has a 30-second cooldown after each refresh. Member search is debounced (500 ms), skips a repeat of the search already on screen, answers repeat queries from memory for the visit, and allows at most 10 live Bargo searches per browser session. Hitting a limit sends a PostHog event (`refresh_cooldown_hit`, `search_limit_hit`).
+- **These are not a security boundary.** They run in the visitor's browser and only protect the free quotas of Polymarket, OpenRouter, and Bargo from accidental overuse; anyone can bypass them (for example, by opening a new session). Bargo enforces its own per-network limits. Server-side rate limiting (HTTP 429 responses) will come with any future backend.
+
 ## Known risks and fallbacks
 
 | Risk | What happens | Fallback |

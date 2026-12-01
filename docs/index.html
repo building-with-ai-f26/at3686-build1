@@ -142,6 +142,7 @@
       color: var(--muted);
     }
     .before-after figure { margin: 0; }
+    .posthog-figure { margin: 12px 0 0; }
     .before-after figcaption { font-size: 13px; font-weight: 600; color: var(--muted); }
     .screenshot {
       display: block;
@@ -333,7 +334,12 @@
           <li><strong>Things learned with AI:</strong> (1) <em>Safety-check outage:</em> my coding agent's automatic safety check went down mid-week and blocked its commits, so finished work sat uncommitted on <code>main</code> and I merged the wrong PR. Lesson: check what a PR actually contains before merging, and keep work on a branch. (2) <em>Bargo blocked on my Wi-Fi:</em> member search said "Couldn't reach Bargo" because my network couldn't reach Bargo at all, and the free search limit is shared by everyone on the same Wi-Fi. Lesson: any outside API can fail for one user's network, so the app keeps working without it (the summary is a saved file) and says clearly what went wrong. (3) <em>OpenRouter artifact:</em> the index dropped from 40.6 to 29.9 because four new, expensive GPT models shifted the median price, not because prices actually changed. Lesson: check whether a big move is real before trusting the number.</li>
           <li><strong>What broke / changed in PRD:</strong> The history tested the riskiest assumption right away: the index fell from 69.6 to 40.6 between October 23 and November 17, mostly from the OpenRouter signal, which tracks <em>which</em> models launch more than real price changes. Other problems: Bargo returned nothing until I found its pages start at 0 (not in its docs); the daily job timed out once and used outdated GitHub Actions versions (fixed with a retry and updated, pinned versions); my own de-duplication undercounted trades (35 instead of 43), so the summary now counts every record. PRD changes: the core workflow reads "see the score and its trend," non-goal #4 rules out politician leaderboards, and the PRD now says why there's no sign-in or database.</li>
           <li><strong>Cost & time this week:</strong> $0.00 out of pocket · 3 hours</li>
+          <li><strong>Resubmission fixes:</strong> an "Ask me first" list in AGENTS.md (merging, secrets, workflow permissions, and deletions need my approval), dated audit results in SECURITY.md, the PostHog screenshot below, and client-side throttling (a 30-second cooldown on Refresh; member search debounced, cached for the visit, and capped at 10 live searches).</li>
         </ul>
+        <figure class="posthog-figure">
+          <img class="screenshot" src="posthog-live.png" width="2946" height="1544" alt="PostHog Activity view listing events from the live app at building-with-ai-f26.github.io/at3686-build1/app/, including Pageview, clicked button with text Refresh signals, signals_refreshed, chart_range_changed, Pageleave, and Web vitals, from anonymous visitors over the last 24 hours." />
+          <figcaption class="meta">PostHog events from the live app.</figcaption>
+        </figure>
       </div>
 
       <div class="log-entry">

@@ -189,10 +189,39 @@ function renderResults(trades) {
 }
 
 function showResults(resultsEl) {
-  const { trades, callsLeft } = lastResults;
+  const { trades, callsLeft, fromCache } = lastResults;
+  const left = SESSION_SEARCH_CAP - liveSearchesUsed();
   resultsEl.innerHTML = renderResults(trades) +
-    `<p class="meta">Live from Bargo: the ${SEARCH_LIMIT} most recent disclosed trades for matching members (free limit), last 3 months.${
-      Number.isFinite(callsLeft) ? ` Free lookups left today: ${callsLeft}.` : ""}</p>`;
+    `<p class="meta">${fromCache ? "From your earlier search on this visit (no new lookup):" : "Live from Bargo:"} the ${SEARCH_LIMIT} most recent disclosed trades for matching members (free limit), last 3 months.${
+      !fromCache && Number.isFinite(callsLeft) ? ` Bargo's free lookups left today: ${callsLeft}.` : ""} Live searches left on this visit: ${Math.max(0, left)} of ${SESSION_SEARCH_CAP}.</p>`;
+}
+
+// --- Courtesy throttles (client-side only; see SECURITY.md) -------------------
+// Protect Bargo's free quota (shared by everyone on the same network): at most
+// SESSION_SEARCH_CAP live lookups per browser session, repeat queries answered
+// from memory, and rapid submits collapsed by a short debounce. Results are kept
+// in memory only (never written to storage); only the lookup COUNT is saved in
+// sessionStorage, so reloading the page doesn't reset it.
+const SESSION_SEARCH_CAP = 10;
+export const SEARCH_DEBOUNCE_MS = 500;
+const COUNT_KEY = "burst-or-not:bargo-searches";
+const searchCache = new Map();
+let memoryCount = 0;
+export const queryKey = (query) => normalizeName(query).join(" ");
+
+function liveSearchesUsed() {
+  try {
+    return Number(sessionStorage.getItem(COUNT_KEY)) || 0;
+  } catch {
+    return memoryCount;
+  }
+}
+
+function countLiveSearch() {
+  memoryCount = liveSearchesUsed() + 1;
+  try {
+    sessionStorage.setItem(COUNT_KEY, String(memoryCount));
+  } catch { /* storage blocked: the in-memory count still applies */ }
 }
 
 // --- Spelling help -----------------------------------------------------------
@@ -255,25 +284,46 @@ async function search(query, resultsEl, { skipCheck = false } = {}) {
       return { members: 0, ai: 0, other: 0, suggestions: suggestions.length };
     }
   }
-  resultsEl.innerHTML = searchMessage("Searching Bargo…");
-  let response;
-  try {
-    response = await fetch(`${BARGO_API}/trades?member=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`, { signal: AbortSignal.timeout(15000) });
-  } catch {
-    resultsEl.innerHTML = searchMessage("Couldn't reach Bargo. Check your connection and try again.");
-    return null;
+  // Same query earlier in this session: show the saved answer, no new lookup.
+  const key = queryKey(query);
+  let fromCache = searchCache.has(key);
+  let data = searchCache.get(key);
+  if (!data) {
+    if (liveSearchesUsed() >= SESSION_SEARCH_CAP) {
+      resultsEl.innerHTML = searchMessage(`Search limit reached: this page allows ${SESSION_SEARCH_CAP} live searches per visit to protect Bargo's free quota. Try again later.`);
+      window.posthog?.capture("search_limit_hit", { cap: SESSION_SEARCH_CAP });
+      return null;
+    }
+    countLiveSearch();
+    resultsEl.innerHTML = searchMessage("Searching Bargo…");
+    let response;
+    try {
+      response = await fetch(`${BARGO_API}/trades?member=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`, { signal: AbortSignal.timeout(15000) });
+    } catch {
+      resultsEl.innerHTML = searchMessage("Couldn't reach Bargo. Check your connection and try again.");
+      return null;
+    }
+    // A missing header means "unknown", not 0: Number(null) is 0, which used to
+    // show "You've used today's free lookups" whenever the browser couldn't read
+    // Bargo's rate-limit headers.
+    const header = (name) => { const v = response.headers.get(name); return v === null || v.trim() === "" ? NaN : Number(v); };
+    const rowsLeft = header("x-ratelimit-rows-remaining");
+    const callsLeft = header("x-ratelimit-remaining");
+    if (response.status === 429 || (response.ok && callsLeft === 0)) {
+      resultsEl.innerHTML = searchMessage("You've used today's free member lookups from Bargo. Try again tomorrow.");
+      return null;
+    }
+    if (!response.ok) {
+      resultsEl.innerHTML = searchMessage(`Bargo returned an error (HTTP ${response.status}). Try again later.`);
+      return null;
+    }
+    const { trades = [] } = await response.json();
+    data = { trades, callsLeft, rowsLeft };
+    // Don't cache an empty answer caused by Bargo's row quota running out.
+    if (trades.length || !(Number.isFinite(rowsLeft) && rowsLeft < SEARCH_LIMIT)) searchCache.set(key, data);
+    fromCache = false;
   }
-  const rowsLeft = Number(response.headers.get("x-ratelimit-rows-remaining"));
-  const callsLeft = Number(response.headers.get("x-ratelimit-remaining"));
-  if (response.status === 429 || (response.ok && callsLeft === 0)) {
-    resultsEl.innerHTML = searchMessage("You've used today's free member lookups from Bargo. Try again tomorrow.");
-    return null;
-  }
-  if (!response.ok) {
-    resultsEl.innerHTML = searchMessage(`Bargo returned an error (HTTP ${response.status}). Try again later.`);
-    return null;
-  }
-  const { trades = [] } = await response.json();
+  const { trades, callsLeft, rowsLeft } = data;
   if (trades.length === 0) {
     const names = known.slice(0, 3).map(memberLabel).join(", ") + (known.length > 3 ? `, and ${known.length - 3} more` : "");
     resultsEl.innerHTML = searchMessage(
@@ -285,7 +335,7 @@ async function search(query, resultsEl, { skipCheck = false } = {}) {
     );
     return { members: 0, ai: 0, other: 0 };
   }
-  lastResults = { trades, callsLeft };
+  lastResults = { trades, callsLeft, fromCache };
   showResults(resultsEl);
   const ai = trades.filter((t) => TRACKED.has(t.ticker)).length;
   return { members: new Set(trades.map((t) => t.member_slug)).size, ai, other: trades.length - ai };
@@ -334,7 +384,12 @@ export async function initCongressPanel() {
     summaryEl.innerHTML = searchMessage("The buys/sells summary isn't available yet. It updates once a day. Member search below works now.");
   }
 
-  const run = async (query, options) => {
+  // Skip a search identical to the one already on screen (same words, same mode).
+  let shownKey = null;
+  const run = async (query, options = {}) => {
+    const key = `${queryKey(query)}|${options.skipCheck ? "anyway" : "checked"}`;
+    if (key === shownKey) return;
+    shownKey = null;
     const button = form.querySelector("button");
     button.disabled = true;
     const outcome = await search(query, resultsEl, options);
@@ -343,7 +398,17 @@ export async function initCongressPanel() {
     const url = new URL(window.location.href);
     url.searchParams.set("member", query);
     history.replaceState(null, "", url);
-    if (outcome) window.posthog?.capture("congress_search", { members_matched: outcome.members, ai_trades: outcome.ai, other_trades: outcome.other, suggestions_shown: outcome.suggestions || 0 });
+    if (outcome) {
+      shownKey = key; // only a successful answer counts as "on screen"; errors can be retried
+      window.posthog?.capture("congress_search", { members_matched: outcome.members, ai_trades: outcome.ai, other_trades: outcome.other, suggestions_shown: outcome.suggestions || 0 });
+    }
+  };
+
+  // Debounce: rapid Enter presses / clicks within SEARCH_DEBOUNCE_MS become one search.
+  let debounceTimer;
+  const schedule = (query, options) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => run(query, options), SEARCH_DEBOUNCE_MS);
   };
 
   // "Did you mean" buttons search that member's last name; "anyway" skips the check.
@@ -352,7 +417,7 @@ export async function initCongressPanel() {
     if (!pick) return;
     const anyway = pick.hasAttribute("data-anyway");
     input.value = anyway ? pick.dataset.anyway : pick.dataset.search;
-    run(input.value, { skipCheck: anyway });
+    schedule(input.value, { skipCheck: anyway });
   });
 
   form.addEventListener("submit", (event) => {
@@ -360,10 +425,11 @@ export async function initCongressPanel() {
     const { query, error } = checkQuery(input.value);
     if (error) {
       resultsEl.innerHTML = searchMessage(error);
+      shownKey = null;
       return;
     }
     input.value = query;
-    run(query);
+    schedule(query);
   });
 
   // A shared link (?member=...) only runs a search if it passes the same check.

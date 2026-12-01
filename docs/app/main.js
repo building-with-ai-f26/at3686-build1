@@ -223,7 +223,37 @@ async function main() {
 
   const refresh = document.getElementById("refresh");
   const overview = document.getElementById("overview");
+
+  // Courtesy throttle (client-side only): 30 seconds between refreshes, so one
+  // visitor can't hammer Polymarket's and OpenRouter's free public APIs. During
+  // the cooldown the button is marked aria-disabled (not `disabled`), so a click
+  // still reaches us and can be counted, but does nothing else.
+  const COOLDOWN_SECONDS = 30;
+  let cooldownEnds = 0;
+  let cooldownTimer = null;
+  const secondsLeft = () => Math.max(0, Math.ceil((cooldownEnds - Date.now()) / 1000));
+  const tickCooldown = () => {
+    const left = secondsLeft();
+    if (left > 0) {
+      refresh.textContent = `Refresh again in ${left}s`;
+      return;
+    }
+    clearInterval(cooldownTimer);
+    refresh.removeAttribute("aria-disabled");
+    refresh.textContent = "Refresh signals";
+  };
+  const startCooldown = () => {
+    cooldownEnds = Date.now() + COOLDOWN_SECONDS * 1000;
+    refresh.setAttribute("aria-disabled", "true");
+    tickCooldown();
+    cooldownTimer = setInterval(tickCooldown, 1000);
+  };
+
   refresh.addEventListener("click", async () => {
+    if (secondsLeft() > 0) {
+      window.posthog?.capture("refresh_cooldown_hit", { seconds_left: secondsLeft() });
+      return;
+    }
     refresh.disabled = true;
     refresh.textContent = "Refreshing…";
     overview.classList.add("refreshing");
@@ -235,8 +265,8 @@ async function main() {
       froth_score: Number(fmtIndex(today.index)),
       signals_loaded: SIGNALS.filter((s) => Number.isFinite(today[s.id])).length,
     });
-    refresh.textContent = "Refresh signals";
     refresh.disabled = false;
+    startCooldown();
   });
 
   let resizeFrame;
