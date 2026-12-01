@@ -219,13 +219,13 @@ function cardContent(id) {
     const stale = ageDays > STALE_DAYS ? ` · may be out of date (${ageDays} days old)` : "";
     const sentence = Math.abs(rounded) < 1
       ? "Tech stocks trade in line with the market"
-      : `Tech stocks trade ${Math.abs(rounded)}% ${rounded > 0 ? "above" : "below"} the market`;
+      : `Tech stocks trade about ${Math.abs(rounded)}% ${rounded > 0 ? "above" : "below"} the market`;
     return {
       figure: Math.abs(rounded) < 1 ? "±0%" : `${rounded > 0 ? "+" : "−"}${Math.abs(rounded)}%`,
       figureLabel: `${sentence} (forward P/E ${v.techPE.toFixed(1)} vs. ${v.marketPE.toFixed(1)})`,
       source: `${escapeHtml(VALUATION_SIGNAL.source)} · as of ${formatDate(v.asOf, true)}${stale}`,
       body: `<p>Compares the forward 12-month P/E (price ÷ next year's expected earnings) of the S&P 500's information technology sector with the whole S&P 500.</p>
-        <ul>${VALUATION_SIGNAL.values.slice(0, 6).map((e) => `<li><a href="${escapeHtml(e.url)}" target="_blank" rel="noopener">As of ${formatDate(e.asOf, true)}</a>: tech ${e.techPE.toFixed(1)} vs. market ${e.marketPE.toFixed(1)} (${valuationPremium(e) >= 0 ? "+" : "−"}${Math.abs(valuationPremium(e)).toFixed(1)}%)${e === v ? " (current)" : ""}</li>`).join("")}</ul>
+        <ul>${VALUATION_SIGNAL.values.slice(0, 6).map((e) => `<li><a href="${escapeHtml(e.url)}" target="_blank" rel="noopener">As of ${formatDate(e.asOf, true)}${e.report ? ` (${escapeHtml(e.report)} report)` : ""}</a>: tech ${e.techPE.toFixed(1)} vs. market ${e.marketPE.toFixed(1)} (${valuationPremium(e) >= 0 ? "+" : "−"}${Math.abs(valuationPremium(e)).toFixed(1)}%)${e === v ? " (current)" : ""}</li>`).join("")}</ul>
         <p class="meta">How it's scored: a premium of 0% or less → 0 (no bubble signs); +100% or more (twice the market's P/E) → 100 (strong bubble signs); in between scales evenly. Source: ${escapeHtml(VALUATION_SIGNAL.source)}, entered by hand each week. Part of the Burst Index since ${formatDate(VALUATION_SIGNAL.added, true)}.</p>
         <p class="note">The tech sector includes NVIDIA, Microsoft, Broadcom, AMD, and Palantir, but not Alphabet, Meta, or Amazon (other sectors), so this is "tech", not strictly "AI".</p>`,
     };

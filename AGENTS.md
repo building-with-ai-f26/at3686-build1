@@ -47,7 +47,7 @@ tests/README.md     Verification guidance (Build 4).
 - **Weekly valuation update (every Friday or Monday):**
   1. Open FactSet Earnings Insight: https://www.factset.com/earningsinsight (free PDF, published Fridays) or the latest post at https://insight.factset.com/topic/earnings .
   2. Find the S&P 500's **forward 12-month P/E** and the **Information Technology** sector's forward 12-month P/E (chart "S&P 500 Sector-Level Forward 12M P/E Ratios", or the text), and the date of that data.
-  3. In `docs/app/signals.js`, add a new entry at the **top** of `VALUATION_SIGNAL.values`: `{ asOf: "YYYY-MM-DD", techPE: 00.0, marketPE: 00.0, effective: "<today>", url: "<report link>" }`. `asOf` is the data date; `effective` is the day you add it.
+  3. In `docs/app/signals.js`, add a new entry at the **top** of `VALUATION_SIGNAL.values`: `{ asOf: "YYYY-MM-DD", techPE: 00.0, marketPE: 00.0, effective: "<today>", report: "<report date, e.g. Nov 20, 2026>", url: "<report link>" }`. `asOf` is the data date; `effective` is the day you add it.
   4. Open a PR; after merge the card shows the new figure and the "may be out of date" note (shown after 14 days) disappears.
 - **Refresh Congress data locally:** `node --env-file=.env scripts/update-congress-summary.mjs` (key optional), or on GitHub: Actions → "Update Congress AI trades summary" → Run workflow.
 - **Check for secrets:** `bash scripts/check-secrets.sh` (current files + full git history; uses gitleaks if installed). Run before every PR; it must end with "RESULT: No secrets found". Security overview: `SECURITY.md`.

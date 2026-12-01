@@ -62,7 +62,9 @@ export const VALUATION_SIGNAL = {
   source: "FactSet Earnings Insight",
   added: "2026-12-01", // first day this signal counts in the Burst Index
   values: [
-    { asOf: "2026-11-05", techPE: 17.3, marketPE: 17.7, effective: "2026-12-01",
+    { asOf: "2026-11-19", techPE: 16.3, marketPE: 17.1, effective: "2026-12-01", report: "Nov 20, 2026",
+      url: "https://insight.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026.pdf" },
+    { asOf: "2026-11-05", techPE: 17.3, marketPE: 17.7, effective: "2026-12-01", report: "Nov 9, 2026",
       url: "https://insight.factset.com/lowest-forward-12-month-p/e-ratio-for-the-sp-500-in-more-than-3-years" },
   ],
 };
