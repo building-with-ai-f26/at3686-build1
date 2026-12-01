@@ -122,6 +122,8 @@
     th { color: var(--muted); font-weight: 600; }
     .table-scroll { overflow-x: auto; }
     footer { text-align: center; }
+    footer p { margin: 0 0 4px; }
+    .nia { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
 
     /* Capitol Hill AI trades: purchases green, sales red (meaning colors from the theme). */
     :root { --buy: var(--up); --sell: var(--down); --exchange: var(--muted); }
@@ -211,6 +213,7 @@
         <span class="band-pill"><span class="band-dot" id="band-dot"></span><span id="band-name">Loading signals…</span></span>
         <p class="headline" id="headline">Loading the Burst Index…</p>
         <div class="delta" id="delta">&nbsp;</div>
+        <p class="nia">Not investment advice: a sentiment read, not a buy or sell signal.</p>
         <div class="refresh-row">
           <button class="refresh" id="refresh" type="button" disabled>Refresh signals</button>
           <div class="meta" id="updated"></div>
@@ -271,7 +274,8 @@
     </section>
 
     <footer class="meta">
-      Live data: Polymarket and OpenRouter public APIs. Prototype scoring; the calm/frothy cutoffs are judgment calls.
+      <p class="nia">Not investment advice.</p>
+      <p>Live data: Polymarket and OpenRouter public APIs; AI share of VC from Crunchbase (entered by hand); Congress trades via <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo</a>. Prototype scoring; the calm/frothy cutoffs are judgment calls.</p>
     </footer>
   </main>
 
