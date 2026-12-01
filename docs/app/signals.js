@@ -21,6 +21,16 @@
  *      Calm = 1.2 (prices up 20%), Frothy = 0.6 (prices down 40%).
  *   3. Manual signal: AI's share of global VC funding, entered by hand each
  *      quarter from Crunchbase. Calm = 20%, Frothy = 80%.
+ *   4. Valuation signal (added Dec 1, 2026): the information technology
+ *      sector's premium over the S&P 500 on forward 12-month P/E, entered by
+ *      hand each week from FactSet Earnings Insight.
+ *      premium = tech P/E ÷ S&P 500 P/E − 1. Calm = 0% (tech priced like the
+ *      market), Frothy = +100% (twice the market's multiple, about where tech
+ *      stood at the 2000 peak).
+ *
+ * Signals that start later (`since` in SIGNALS) only count from that date:
+ * earlier days are scored with the signals that existed then, and the
+ * history chart marks the day the method changed.
  *
  * Bands: 0–20 Fearful · 20–40 Cautious · 40–60 Neutral · 60–80 Hot · 80–100 Frothy.
  * The cutoffs are prototype guesses, not calibrated against history.
@@ -42,6 +52,21 @@ export const MANUAL_SIGNAL = {
   ],
 };
 
+// Update WEEKLY from FactSet Earnings Insight (free, every Friday):
+// https://www.factset.com/earningsinsight . Add each week's figures at the TOP
+// of `values`: the forward 12-month P/E of the S&P 500 and of the Information
+// Technology sector, the date of that data ("as of"), and the report's link.
+// `effective` is the day the figure starts counting (the day you add it).
+export const VALUATION_SIGNAL = {
+  label: "Tech valuation vs. market",
+  source: "FactSet Earnings Insight",
+  added: "2026-12-01", // first day this signal counts in the Burst Index
+  values: [
+    { asOf: "2026-11-05", techPE: 17.3, marketPE: 17.7, effective: "2026-12-01",
+      url: "https://insight.factset.com/lowest-forward-12-month-p/e-ratio-for-the-sp-500-in-more-than-3-years" },
+  ],
+};
+
 export const POLYMARKET_MARKETS = [
   { slug: "will-anthropics-valuation-hit-high-2pt5t-by-december-31-169", event: "will-anthropics-valuation-hit-by-december-31" },
   { slug: "openai-ipo-closing-market-cap-above-2t", event: "openai-ipo-closing-market-cap-above" },
@@ -57,6 +82,8 @@ export const SIGNALS = [
     measures: "Are new AI models launching cheaper than last year's? Cheaper launches (labs racing for market share) → higher score." },
   { id: "manual", name: MANUAL_SIGNAL.label,
     measures: "How much of all venture money goes to AI. Bigger share → higher score." },
+  { id: "valuation", name: VALUATION_SIGNAL.label, since: VALUATION_SIGNAL.added,
+    measures: "How richly tech stocks are priced vs. the whole S&P 500, using next year's expected earnings. Bigger premium → higher score." },
 ];
 
 // What a signal's 0–100 score means, in words shown under the number on its card.
@@ -74,6 +101,7 @@ export const BOUNDS = {
   polymarket: { calm: 0.05, frothy: 0.5 },
   openrouter: { calm: 1.2, frothy: 0.6 },
   manual: { calm: 20, frothy: 80 },
+  valuation: { calm: 0, frothy: 100 }, // tech's forward P/E premium over the S&P 500, in %
 };
 
 // `meaning`: the plain-English headline shown above the score.
@@ -192,4 +220,22 @@ export function manualAt(isoDate) {
 
 export function manualSubScore(entry) {
   return entry ? subScore(entry.value, BOUNDS.manual) : null;
+}
+
+// --- Signal 4: valuation (manual, weekly) ----------------------------------
+
+// The weekly figures in effect on a given day, or null before the signal started.
+export function valuationAt(isoDate) {
+  if (isoDate < VALUATION_SIGNAL.added) return null;
+  return VALUATION_SIGNAL.values.find((v) => v.effective <= isoDate) || null;
+}
+
+// Tech's premium over the market on forward P/E, in % (negative = cheaper than the market).
+export function valuationPremium(entry) {
+  return entry && entry.marketPE > 0 ? (entry.techPE / entry.marketPE - 1) * 100 : null;
+}
+
+export function valuationSubScore(entry) {
+  const premium = valuationPremium(entry);
+  return Number.isFinite(premium) ? subScore(premium, BOUNDS.valuation) : null;
 }
