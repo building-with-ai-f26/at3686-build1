@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T03:51:32.062Z",
+  "generated_at": "2026-12-02T00:21:54.979Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -79,78 +79,6 @@
       "open_ended": 0
     }
   ],
-  "by_ticker": [
-    {
-      "ticker": "NVDA",
-      "buys": 5,
-      "sells": 6,
-      "buy_amount_low": 5005,
-      "buy_amount_high": 75000,
-      "sell_amount_low": 20006,
-      "sell_amount_high": 125000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "MSFT",
-      "buys": 4,
-      "sells": 7,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 270007,
-      "sell_amount_high": 625000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "GOOG",
-      "buys": 3,
-      "sells": 4,
-      "buy_amount_low": 3003,
-      "buy_amount_high": 45000,
-      "sell_amount_low": 166004,
-      "sell_amount_high": 415000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "META",
-      "buys": 3,
-      "sells": 2,
-      "buy_amount_low": 3003,
-      "buy_amount_high": 45000,
-      "sell_amount_low": 2002,
-      "sell_amount_high": 30000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "AVGO",
-      "buys": 1,
-      "sells": 3,
-      "buy_amount_low": 1001,
-      "buy_amount_high": 15000,
-      "sell_amount_low": 3003,
-      "sell_amount_high": 45000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "TSM",
-      "buys": 2,
-      "sells": 0,
-      "buy_amount_low": 2002,
-      "buy_amount_high": 30000,
-      "sell_amount_low": 0,
-      "sell_amount_high": 0,
-      "open_ended": 0
-    },
-    {
-      "ticker": "AMD",
-      "buys": 0,
-      "sells": 1,
-      "buy_amount_low": 0,
-      "buy_amount_high": 0,
-      "sell_amount_low": 1001,
-      "sell_amount_high": 15000,
-      "open_ended": 0
-    }
-  ],
   "amount_filters": [
     {
       "min": 15001,
@@ -203,5 +131,334 @@
         }
       ]
     }
-  ]
+  ],
+  "by_ticker": [
+    {
+      "ticker": "NVDA",
+      "buys": 5,
+      "sells": 6,
+      "buy_amount_low": 5005,
+      "buy_amount_high": 75000,
+      "sell_amount_low": 20006,
+      "sell_amount_high": 125000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "MSFT",
+      "buys": 4,
+      "sells": 7,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 270007,
+      "sell_amount_high": 625000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "MU",
+      "buys": 5,
+      "sells": 6,
+      "buy_amount_low": 5005,
+      "buy_amount_high": 75000,
+      "sell_amount_low": 6006,
+      "sell_amount_high": 90000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AAPL",
+      "buys": 2,
+      "sells": 6,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 354006,
+      "sell_amount_high": 810000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "GOOG",
+      "buys": 3,
+      "sells": 4,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
+      "sell_amount_low": 166004,
+      "sell_amount_high": 415000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "MRVL",
+      "buys": 3,
+      "sells": 3,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
+      "sell_amount_low": 3003,
+      "sell_amount_high": 45000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "META",
+      "buys": 3,
+      "sells": 2,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AVGO",
+      "buys": 1,
+      "sells": 3,
+      "buy_amount_low": 1001,
+      "buy_amount_high": 15000,
+      "sell_amount_low": 3003,
+      "sell_amount_high": 45000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "IBM",
+      "buys": 1,
+      "sells": 3,
+      "buy_amount_low": 1001,
+      "buy_amount_high": 15000,
+      "sell_amount_low": 3003,
+      "sell_amount_high": 45000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "SNOW",
+      "buys": 2,
+      "sells": 2,
+      "buy_amount_low": 16002,
+      "buy_amount_high": 65000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "NOW",
+      "buys": 2,
+      "sells": 1,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 50001,
+      "sell_amount_high": 100000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "TSM",
+      "buys": 2,
+      "sells": 0,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 0,
+      "sell_amount_high": 0,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AMZN",
+      "buys": 0,
+      "sells": 2,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 115002,
+      "sell_amount_high": 300000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AMD",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "INTC",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 15001,
+      "sell_amount_high": 50000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "ORCL",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "CRM",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "TSLA",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 15001,
+      "sell_amount_high": 50000,
+      "open_ended": 0
+    }
+  ],
+  "universe": {
+    "tickers": [
+      "NVDA",
+      "MSFT",
+      "GOOGL",
+      "GOOG",
+      "META",
+      "AMD",
+      "AVGO",
+      "TSM",
+      "PLTR",
+      "ARM",
+      "QCOM",
+      "MU",
+      "ASML",
+      "INTC",
+      "MRVL",
+      "SMCI",
+      "DELL",
+      "ANET",
+      "AMZN",
+      "ORCL",
+      "CRM",
+      "IBM",
+      "ADBE",
+      "SNOW",
+      "NOW",
+      "AAPL",
+      "TSLA"
+    ],
+    "window": {
+      "first_transaction": "2026-09-02",
+      "last_transaction": "2026-11-16",
+      "last_disclosure": "2026-11-24"
+    },
+    "totals": {
+      "trades": 83,
+      "buys": 33,
+      "sells": 50,
+      "exchanges": 0,
+      "unmatched_party": 0
+    },
+    "disclosure_lag_days": {
+      "median": 21,
+      "max": 68,
+      "over_45": 3
+    },
+    "by_group": [
+      {
+        "chamber": "house",
+        "party": "Democrat",
+        "buys": 17,
+        "sells": 8,
+        "buy_amount_low": 17017,
+        "buy_amount_high": 255000,
+        "sell_amount_low": 8008,
+        "sell_amount_high": 120000,
+        "open_ended": 0
+      },
+      {
+        "chamber": "house",
+        "party": "Republican",
+        "buys": 16,
+        "sells": 36,
+        "buy_amount_low": 30016,
+        "buy_amount_high": 275000,
+        "sell_amount_low": 1013036,
+        "sell_amount_high": 2595000,
+        "open_ended": 0
+      },
+      {
+        "chamber": "senate",
+        "party": "Democrat",
+        "buys": 0,
+        "sells": 1,
+        "buy_amount_low": 0,
+        "buy_amount_high": 0,
+        "sell_amount_low": 1001,
+        "sell_amount_high": 15000,
+        "open_ended": 0
+      },
+      {
+        "chamber": "senate",
+        "party": "Republican",
+        "buys": 0,
+        "sells": 5,
+        "buy_amount_low": 0,
+        "buy_amount_high": 0,
+        "sell_amount_low": 5005,
+        "sell_amount_high": 75000,
+        "open_ended": 0
+      }
+    ],
+    "amount_filters": [
+      {
+        "min": 15001,
+        "label": "$15K+",
+        "totals": {
+          "trades": 14,
+          "buys": 1,
+          "sells": 13
+        },
+        "by_group": [
+          {
+            "chamber": "house",
+            "party": "Republican",
+            "buys": 1,
+            "sells": 13
+          }
+        ]
+      },
+      {
+        "min": 50001,
+        "label": "$50K+",
+        "totals": {
+          "trades": 7,
+          "buys": 0,
+          "sells": 7
+        },
+        "by_group": [
+          {
+            "chamber": "house",
+            "party": "Republican",
+            "buys": 0,
+            "sells": 7
+          }
+        ]
+      },
+      {
+        "min": 250001,
+        "label": "$250K+",
+        "totals": {
+          "trades": 2,
+          "buys": 0,
+          "sells": 2
+        },
+        "by_group": [
+          {
+            "chamber": "house",
+            "party": "Republican",
+            "buys": 0,
+            "sells": 2
+          }
+        ]
+      }
+    ]
+  }
 }
