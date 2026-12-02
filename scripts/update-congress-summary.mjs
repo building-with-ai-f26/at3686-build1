@@ -7,7 +7,7 @@
 // ticker, plus disclosure-lag stats. No member names, dates, or single trades.
 // The app's member search calls Bargo live from the visitor's browser instead.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { AI_TICKERS, AMOUNT_FILTERS, BARGO_API as API, buildPartyLookup, partyFor, partyBucket } from "../docs/app/congress-common.js";
+import { AI_TICKERS, CORE_TICKERS, AMOUNT_FILTERS, BARGO_API as API, buildPartyLookup, partyFor, partyBucket } from "../docs/app/congress-common.js";
 
 const LEGISLATORS = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
 const OUT_DIR = new URL("../docs/data/", import.meta.url);
@@ -100,24 +100,54 @@ async function main() {
   for (const ticker of AI_TICKERS) trades.push(...(await tradesFor(ticker)));
   if (trades.length === 0) throw new Error("No trades returned; not overwriting the summary.");
 
-  const groups = {};
-  const byTicker = {};
-  const lags = [];
-  let unmatched = 0;
-  let exchanges = 0;
-  for (const t of trades) {
-    const party = partyBucket(partyFor(t, lookup));
-    if (party === "Unknown") unmatched += 1;
-    if (t.type === "exchange") exchanges += 1;
-    addTrade((groups[`${t.chamber}|${party}`] ||= { chamber: t.chamber, party, ...emptyTally() }), t);
-    addTrade((byTicker[t.ticker] ||= { ticker: t.ticker, ...emptyTally() }), t);
-    const lag = (Date.parse(t.disclosure_date) - Date.parse(t.transaction_date)) / DAY_MS;
-    if (Number.isFinite(lag) && lag >= 0) lags.push(lag);
+  // Chamber/party aggregates for one set of trades (the Core 9, or the whole AI universe).
+  // Never broken down by ticker AND party together: small cells could identify one trade.
+  function summarize(set) {
+    const groups = {};
+    const lags = [];
+    let unmatched = 0;
+    let exchanges = 0;
+    for (const t of set) {
+      const party = partyBucket(partyFor(t, lookup));
+      if (party === "Unknown") unmatched += 1;
+      if (t.type === "exchange") exchanges += 1;
+      addTrade((groups[`${t.chamber}|${party}`] ||= { chamber: t.chamber, party, ...emptyTally() }), t);
+      const lag = (Date.parse(t.disclosure_date) - Date.parse(t.transaction_date)) / DAY_MS;
+      if (Number.isFinite(lag) && lag >= 0) lags.push(lag);
+    }
+    const dates = (key) => set.map((t) => t[key]).filter(Boolean).sort();
+    const total = Object.values(groups).reduce((acc, g) => ({ buys: acc.buys + g.buys, sells: acc.sells + g.sells }), { buys: 0, sells: 0 });
+    return {
+      window: { first_transaction: dates("transaction_date")[0], last_transaction: dates("transaction_date").at(-1), last_disclosure: dates("disclosure_date").at(-1) },
+      totals: { trades: set.length, ...total, exchanges, unmatched_party: unmatched },
+      disclosure_lag_days: { median: median(lags), max: lags.length ? Math.max(...lags) : null, over_45: lags.filter((d) => d > 45).length },
+      by_group: Object.values(groups).sort((a, b) => a.chamber.localeCompare(b.chamber) || a.party.localeCompare(b.party)),
+      // Trade-size filter: buy/sell COUNTS by chamber and party for trades whose
+      // disclosed range starts at or above each threshold (amounts are disclosed as
+      // ranges, so the low end decides). Large trades are rare, so these groups can
+      // be tiny: to keep any single record from being rebuilt (Bargo's terms), they
+      // carry no ticker breakdown and no amount totals, only counts.
+      amount_filters: AMOUNT_FILTERS.map(({ min, label }) => {
+        const sized = set.filter((t) => Number(t.amount_low) >= min);
+        const g = {};
+        for (const t of sized) {
+          const party = partyBucket(partyFor(t, lookup));
+          addTrade((g[`${t.chamber}|${party}`] ||= { chamber: t.chamber, party, ...emptyTally() }), t);
+        }
+        const groupsOut = Object.values(g)
+          .map(({ chamber, party, buys, sells }) => ({ chamber, party, buys, sells }))
+          .sort((a, b) => a.chamber.localeCompare(b.chamber) || a.party.localeCompare(b.party));
+        const sum = (key) => groupsOut.reduce((n, x) => n + x[key], 0);
+        return { min, label, totals: { trades: sized.length, buys: sum("buys"), sells: sum("sells") }, by_group: groupsOut };
+      }),
+    };
   }
 
-  const dates = (key) => trades.map((t) => t[key]).filter(Boolean).sort();
-  const total = Object.values(groups).reduce((acc, g) => ({ buys: acc.buys + g.buys, sells: acc.sells + g.sells }), { buys: 0, sells: 0 });
+  // Per-ticker totals for every ticker in the universe (counts and amount ranges, no party).
+  const byTicker = {};
+  for (const t of trades) addTrade((byTicker[t.ticker] ||= { ticker: t.ticker, ...emptyTally() }), t);
 
+  const core = new Set(CORE_TICKERS);
   const summary = {
     generated_at: new Date().toISOString(),
     source: {
@@ -125,32 +155,12 @@ async function main() {
       url: "https://www.bargo.ai/free-apis/congress",
       note: "Official House and Senate periodic transaction reports, collected by Bargo. Aggregates only; raw records are not republished.",
     },
-    tickers: AI_TICKERS,
-    window: { first_transaction: dates("transaction_date")[0], last_transaction: dates("transaction_date").at(-1), last_disclosure: dates("disclosure_date").at(-1) },
-    totals: { trades: trades.length, ...total, exchanges, unmatched_party: unmatched },
-    disclosure_lag_days: { median: median(lags), max: lags.length ? Math.max(...lags) : null, over_45: lags.filter((d) => d > 45).length },
-    by_group: Object.values(groups).sort((a, b) => a.chamber.localeCompare(b.chamber) || a.party.localeCompare(b.party)),
+    // Top level = the Core 9 (the panel's default view); `universe` = all AI_TICKERS.
+    tickers: CORE_TICKERS,
+    ...summarize(trades.filter((t) => core.has(t.ticker))),
     by_ticker: Object.values(byTicker).sort((a, b) => b.buys + b.sells - (a.buys + a.sells)),
+    universe: { tickers: AI_TICKERS, ...summarize(trades) },
   };
-
-  // Trade-size filter: buy/sell COUNTS by chamber and party for trades whose
-  // disclosed range starts at or above each threshold (amounts are disclosed as
-  // ranges, so the low end decides). Large trades are rare, so these groups can
-  // be tiny: to keep any single record from being rebuilt (Bargo's terms), they
-  // carry no ticker breakdown and no amount totals, only counts.
-  summary.amount_filters = AMOUNT_FILTERS.map(({ min, label }) => {
-    const sized = trades.filter((t) => Number(t.amount_low) >= min);
-    const g = {};
-    for (const t of sized) {
-      const party = partyBucket(partyFor(t, lookup));
-      addTrade((g[`${t.chamber}|${party}`] ||= { chamber: t.chamber, party, ...emptyTally() }), t);
-    }
-    const groupsOut = Object.values(g)
-      .map(({ chamber, party, buys, sells }) => ({ chamber, party, buys, sells }))
-      .sort((a, b) => a.chamber.localeCompare(b.chamber) || a.party.localeCompare(b.party));
-    const sum = (key) => groupsOut.reduce((n, x) => n + x[key], 0);
-    return { min, label, totals: { trades: sized.length, buys: sum("buys"), sells: sum("sells") }, by_group: groupsOut };
-  });
 
   await mkdir(OUT_DIR, { recursive: true });
   await writeIfChanged("congress-ai-summary.json", summary, "generated_at");
@@ -164,7 +174,8 @@ async function main() {
       chamber: term.type === "sen" ? "senate" : "house", state: term.state, party: term.party };
   }).sort((a, b) => a.last.localeCompare(b.last) || a.name.localeCompare(b.name));
   await writeIfChanged("members.json", { source: "https://github.com/unitedstates/congress-legislators (CC0)", members: memberList }, "_none");
-  console.log(`${trades.length} AI-ticker trades · ${total.buys} buys / ${total.sells} sells · ${unmatched} without a party match`);
+  const u = summary.universe.totals;
+  console.log(`Core 9: ${summary.totals.trades} trades · AI universe (${AI_TICKERS.length} tickers): ${u.trades} trades, ${u.buys} buys / ${u.sells} sells, ${u.unmatched_party} without a party match`);
 }
 
 main().catch((error) => {
