@@ -5,7 +5,7 @@
 //   per Bargo's terms).
 // - Member search calls Bargo live from the visitor's own browser (no key, so
 //   each visitor has Bargo's free per-day limit). Results are shown, never stored.
-import { AI_TICKERS, AMOUNT_FILTERS, BARGO_API, normalizeName, partyFor, partyBucket } from "./congress-common.js";
+import { AI_TICKERS, CORE_TICKERS, AMOUNT_FILTERS, BARGO_API, normalizeName, partyFor, partyBucket } from "./congress-common.js";
 import { escapeHtml } from "./signals.js";
 
 // Rows per search. Without a key, Bargo allows 100 rows per network address per
@@ -31,18 +31,36 @@ export function checkQuery(raw) {
 }
 
 let partyLookup = { house: {}, senate: {} };
+// Party bucket for a Bargo trade (used by the watchlist's "Who traded it?").
+export const memberParty = (trade) => partyBucket(partyFor(trade, partyLookup));
 
 // --- Trade-size filter ----------------------------------------------------------
 // 0 = all sizes. Applies to the summary chart (precomputed counts in the summary
 // file) and to member search results (filtered in the browser).
 let minAmount = 0;
+// Which stocks the panel covers: the Core 9 (default) or the whole AI universe.
+let scope = "core";
+const CORE_SET = new Set(CORE_TICKERS);
+function scoped(summary) {
+  if (scope === "universe" && summary.universe) return { ...summary, ...summary.universe, by_ticker: summary.by_ticker };
+  return { ...summary, by_ticker: summary.by_ticker.filter((t) => CORE_SET.has(t.ticker)) };
+}
+const scopeLabel = () => (scope === "universe" ? `all ${AI_TICKERS.length} AI-universe stocks` : "the Core 9 AI stocks");
 let lastResults = null; // { trades, callsLeft } from the latest search, re-shown when the filter changes
 const SIZE_OPTIONS = [{ min: 0, label: "All sizes" }, ...AMOUNT_FILTERS];
 const sizeLabel = () => SIZE_OPTIONS.find((o) => o.min === minAmount)?.label || "All sizes";
 const fitsSize = (t) => !minAmount || Number(t.amount_low) >= minAmount;
 
-function renderFilter() {
-  return `<div class="cg-filter">
+function renderFilter(hasUniverse) {
+  const scopeRow = hasUniverse
+    ? `<div class="cg-filter">
+      <span class="cg-filter-label">Stocks</span>
+      <div class="ranges cg-filter-buttons" role="group" aria-label="Which stocks">${[["core", "Core 9"], ["universe", `All ${AI_TICKERS.length}`]].map(
+        ([value, label]) => `<button type="button" data-scope="${value}" aria-pressed="${value === scope}">${label}</button>`
+      ).join("")}</div>
+    </div>`
+    : "";
+  return `${scopeRow}<div class="cg-filter">
       <span class="cg-filter-label">Trade size</span>
       <div class="ranges cg-filter-buttons" role="group" aria-label="Filter by disclosed trade size">${SIZE_OPTIONS.map(
         (o) => `<button type="button" data-min="${o.min}" aria-pressed="${o.min === minAmount}">${escapeHtml(o.label)}</button>`
@@ -137,11 +155,12 @@ function renderTakeaway(summary) {
   const t = summary.totals;
   const sales = `<strong class="sales">${plural(t.sells, "sale")}</strong>`;
   const purchases = `<strong class="purchases">${plural(t.buys, "purchase")}</strong>`;
+  const what = scopeLabel();
   let text = t.sells > t.buys
-    ? `Over the last ~3 months, members of Congress sold more AI stock than they bought: ${sales} vs. ${purchases}.`
+    ? `Over the last ~3 months, members of Congress sold more than they bought in ${what}: ${sales} vs. ${purchases}.`
     : t.buys > t.sells
-      ? `Over the last ~3 months, members of Congress bought more AI stock than they sold: ${purchases} vs. ${sales}.`
-      : `Over the last ~3 months, members of Congress bought and sold AI stock evenly: ${purchases} and ${sales}.`;
+      ? `Over the last ~3 months, members of Congress bought more than they sold in ${what}: ${purchases} vs. ${sales}.`
+      : `Over the last ~3 months, members of Congress bought and sold ${what} evenly: ${purchases} and ${sales}.`;
   // The group behind most of the bigger side, if one group made at least half of it.
   const side = t.sells >= t.buys ? "sells" : "buys";
   const top = summary.by_group.filter((g) => g.party !== "Unknown").sort((a, b) => b[side] - a[side])[0];
@@ -178,7 +197,7 @@ function renderAbout(summary) {
         Trades from ${fmtDate(summary.window.first_transaction, false)} to ${fmtDate(summary.window.last_transaction)}; latest disclosure ${fmtDate(summary.window.last_disclosure)}.</li>
       <li><strong>Amounts are ranges.</strong> Members report a bracket (for example $1,001–$15,000), not an exact amount, so totals are ranges too.</li>
       ${t.unmatched_party ? `<li>${t.unmatched_party} trade${t.unmatched_party === 1 ? "" : "s"} couldn't be matched to a party (for example, members no longer in Congress) and ${t.unmatched_party === 1 ? "is" : "are"} shown as "Party unknown".</li>` : ""}
-      <li>Updated daily from official House and Senate disclosures, collected by Bargo. Tracked tickers: ${AI_TICKERS.join(", ")}.</li>
+      <li>Updated daily from official House and Senate disclosures, collected by Bargo. Tickers in this view: ${(summary.tickers || AI_TICKERS).join(", ")}.</li>
     </ul>`;
 }
 
@@ -307,6 +326,37 @@ function suggestMembers(query) {
 
 const memberLabel = (m) => `${m.chamber === "senate" ? "Sen." : "Rep."} ${m.name} (${(m.party || "?").charAt(0)}-${m.state})`;
 
+// One live Bargo lookup from the visitor's browser (member search and the
+// watchlist's "who traded it?"), under the shared per-session cap.
+// Returns { trades, callsLeft, rowsLeft } or { error: "message for the visitor" }.
+export async function bargoLookup(params) {
+  if (liveSearchesUsed() >= SESSION_SEARCH_CAP) {
+    window.posthog?.capture("search_limit_hit", { cap: SESSION_SEARCH_CAP });
+    return { error: `Search limit reached: this page allows ${SESSION_SEARCH_CAP} live searches per visit to protect Bargo's free quota. Try again later.` };
+  }
+  countLiveSearch();
+  const query = Object.entries({ ...params, limit: SEARCH_LIMIT }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  let response;
+  try {
+    response = await fetch(`${BARGO_API}/trades?${query}`, { signal: AbortSignal.timeout(15000) });
+  } catch {
+    return { error: "Couldn't reach Bargo. Check your connection and try again." };
+  }
+  // A missing header means "unknown", not 0: Number(null) is 0, which used to
+  // show "You've used today's free lookups" whenever the browser couldn't read
+  // Bargo's rate-limit headers.
+  const header = (name) => { const v = response.headers.get(name); return v === null || v.trim() === "" ? NaN : Number(v); };
+  const rowsLeft = header("x-ratelimit-rows-remaining");
+  const callsLeft = header("x-ratelimit-remaining");
+  const quotaMessage = "You've used today's free lookups from Bargo. Try again tomorrow.";
+  if (response.status === 429 || (response.ok && callsLeft === 0)) return { error: quotaMessage };
+  if (!response.ok) return { error: `Bargo returned an error (HTTP ${response.status}). Try again later.` };
+  const { trades = [] } = await response.json();
+  // Bargo answers an empty list (not an error) when the row quota runs out.
+  if (trades.length === 0 && Number.isFinite(rowsLeft) && rowsLeft < SEARCH_LIMIT) return { error: quotaMessage };
+  return { trades, callsLeft, rowsLeft };
+}
+
 async function search(query, resultsEl, { skipCheck = false } = {}) {
   lastResults = null;
   const known = members.length ? findMembers(query) : [];
@@ -324,47 +374,21 @@ async function search(query, resultsEl, { skipCheck = false } = {}) {
   let fromCache = searchCache.has(key);
   let data = searchCache.get(key);
   if (!data) {
-    if (liveSearchesUsed() >= SESSION_SEARCH_CAP) {
-      resultsEl.innerHTML = searchMessage(`Search limit reached: this page allows ${SESSION_SEARCH_CAP} live searches per visit to protect Bargo's free quota. Try again later.`);
-      window.posthog?.capture("search_limit_hit", { cap: SESSION_SEARCH_CAP });
-      return null;
-    }
-    countLiveSearch();
     resultsEl.innerHTML = searchMessage("Searching Bargo…");
-    let response;
-    try {
-      response = await fetch(`${BARGO_API}/trades?member=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`, { signal: AbortSignal.timeout(15000) });
-    } catch {
-      resultsEl.innerHTML = searchMessage("Couldn't reach Bargo. Check your connection and try again.");
+    const result = await bargoLookup({ member: query });
+    if (result.error) {
+      resultsEl.innerHTML = searchMessage(result.error);
       return null;
     }
-    // A missing header means "unknown", not 0: Number(null) is 0, which used to
-    // show "You've used today's free lookups" whenever the browser couldn't read
-    // Bargo's rate-limit headers.
-    const header = (name) => { const v = response.headers.get(name); return v === null || v.trim() === "" ? NaN : Number(v); };
-    const rowsLeft = header("x-ratelimit-rows-remaining");
-    const callsLeft = header("x-ratelimit-remaining");
-    if (response.status === 429 || (response.ok && callsLeft === 0)) {
-      resultsEl.innerHTML = searchMessage("You've used today's free member lookups from Bargo. Try again tomorrow.");
-      return null;
-    }
-    if (!response.ok) {
-      resultsEl.innerHTML = searchMessage(`Bargo returned an error (HTTP ${response.status}). Try again later.`);
-      return null;
-    }
-    const { trades = [] } = await response.json();
-    data = { trades, callsLeft, rowsLeft };
-    // Don't cache an empty answer caused by Bargo's row quota running out.
-    if (trades.length || !(Number.isFinite(rowsLeft) && rowsLeft < SEARCH_LIMIT)) searchCache.set(key, data);
+    data = result;
+    searchCache.set(key, data);
     fromCache = false;
   }
-  const { trades, callsLeft, rowsLeft } = data;
+  const { trades, callsLeft } = data;
   if (trades.length === 0) {
     const names = known.slice(0, 3).map(memberLabel).join(", ") + (known.length > 3 ? `, and ${known.length - 3} more` : "");
     resultsEl.innerHTML = searchMessage(
-      Number.isFinite(rowsLeft) && rowsLeft < SEARCH_LIMIT
-        ? "You've used today's free member lookups from Bargo. Try again tomorrow."
-        : known.length
+      known.length
           ? `Found ${names} in Congress, but Bargo has no disclosed trades for "${query}" in the last 3 months. Many members, especially senators, rarely trade.`
           : `No disclosed trades in the last 3 months for members matching "${query}". Check the spelling; a last name works best.`
     );
@@ -392,28 +416,38 @@ export async function initCongressPanel() {
   if (lookupResult.status === "fulfilled") partyLookup = lookupResult.value;
   if (membersResult.status === "fulfilled" && Array.isArray(membersResult.value.members)) members = prepareMembers(membersResult.value.members);
   if (summaryResult.status === "fulfilled" && summaryResult.value.by_group?.length) {
-    const summary = summaryResult.value;
+    const full = summaryResult.value;
     const filterEl = document.getElementById("cg-filter");
+    const takeawayEl = document.getElementById("cg-takeaway");
     const renderSummary = () => {
+      const summary = scoped(full);
+      takeawayEl.innerHTML = renderTakeaway(summary);
+      takeawayEl.hidden = false;
+      document.getElementById("cg-about-notes").innerHTML = renderAbout(summary);
       const view = viewFor(summary);
       summaryEl.innerHTML = (view.totals.trades
         ? renderChart(view)
         : searchMessage(`No disclosed AI-stock trades of ${sizeLabel()} in this window.`)) + renderTotals(view) + renderTables(view);
     };
-    const takeawayEl = document.getElementById("cg-takeaway");
-    takeawayEl.innerHTML = renderTakeaway(summary);
-    takeawayEl.hidden = false;
-    document.getElementById("cg-about-notes").innerHTML = renderAbout(summary);
     renderSummary();
     // The filter needs the precomputed size counts, so it only appears when the summary has them.
-    if (summary.amount_filters?.length) {
-      filterEl.innerHTML = renderFilter();
+    if (full.amount_filters?.length) {
+      const hasUniverse = Boolean(full.universe?.by_group);
+      filterEl.innerHTML = renderFilter(hasUniverse);
       filterEl.hidden = false;
       filterEl.addEventListener("click", (event) => {
+        const scopeButton = event.target.closest("button[data-scope]");
+        if (scopeButton && scopeButton.dataset.scope !== scope) {
+          scope = scopeButton.dataset.scope === "universe" ? "universe" : "core";
+          filterEl.innerHTML = renderFilter(hasUniverse);
+          renderSummary();
+          window.posthog?.capture("congress_scope_changed", { scope });
+          return;
+        }
         const button = event.target.closest("button[data-min]");
         if (!button || Number(button.dataset.min) === minAmount) return;
         minAmount = Number(button.dataset.min);
-        filterEl.innerHTML = renderFilter();
+        filterEl.innerHTML = renderFilter(hasUniverse);
         renderSummary();
         if (lastResults) showResults(resultsEl);
         window.posthog?.capture("congress_amount_filter", { min_amount: minAmount, label: sizeLabel() });

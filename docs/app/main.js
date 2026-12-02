@@ -10,6 +10,7 @@ import {
 } from "./signals.js";
 import { loadHistory, drawIndexChart, sparkline, todayIso, formatDate } from "./history.js";
 import { initCongressPanel } from "./congress.js";
+import { initWatchlist } from "./watchlist.js";
 
 const RANGES = { "1W": 7, "1M": 30, "3M": 90, All: Infinity };
 const RANGE_WORDS = { "1W": "past week", "1M": "past month", "3M": "past 3 months" };
@@ -353,3 +354,4 @@ async function main() {
 
 main();
 initCongressPanel(); // independent of the Burst Index; loads in parallel
+initWatchlist(); // the #watchlist view
