@@ -28,3 +28,7 @@ build/
 out/
 .DS_Store
 *.log
+
+# Supabase CLI local state (project ref, temp files)
+supabase/.temp/
+supabase/.branches/
