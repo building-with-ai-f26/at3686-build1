@@ -1,0 +1,28 @@
+# Weekly keep-alive for the free Supabase project, which pauses after 7 days
+# without activity. It only READS a public aggregate (today's crowd-vote total)
+# with the public key from docs/app/config.js: no secrets, read-only permissions.
+name: Community keep-alive
+
+on:
+  schedule:
+    - cron: "23 14 * * 1" # Mondays, 14:23 UTC
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read # read the repo's public config; nothing is written
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the public crowd-vote aggregate
+        run: |
+          URL=$(node -e 'import("./docs/app/config.js").then(({ COMMUNITY }) => console.log(COMMUNITY.url))')
+          KEY=$(node -e 'import("./docs/app/config.js").then(({ COMMUNITY }) => console.log(COMMUNITY.publicKey))')
+          if [ -z "$URL" ]; then echo "Community backend not configured yet; nothing to ping."; exit 0; fi
+          code=$(curl -s -o "$RUNNER_TEMP/crowd.json" -w "%{http_code}" -X POST "$URL/rest/v1/rpc/crowd_today" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" --data '{}')
+          echo "crowd_today -> HTTP $code: $(cat "$RUNNER_TEMP/crowd.json")"
+          test "$code" = "200"

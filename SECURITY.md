@@ -46,6 +46,54 @@ If a crowd vote is added later, it will use Supabase with Row Level Security and
 - **Client-side courtesy throttles:** "Refresh signals" has a 30-second cooldown after each refresh. Member search is debounced (500 ms), skips a repeat of the search already on screen, answers repeat queries from memory for the visit, and allows at most 10 live Bargo searches per browser session. Hitting a limit sends a PostHog event (`refresh_cooldown_hit`, `search_limit_hit`).
 - **These are not a security boundary.** They run in the visitor's browser and only protect the free quotas of Polymarket, OpenRouter, and Bargo from accidental overuse; anyone can bypass them (for example, by opening a new session). Bargo enforces its own per-network limits. Server-side rate limiting (HTTP 429 responses) will come with any future backend.
 
+## Community features (Supabase)
+
+Watch counts ("N people are watching NVDA", "Most watched this week") and the daily "Burst or Not?" crowd vote use one small Supabase backend. They're behind a kill switch (`enabled` in `docs/app/config.js`).
+
+**What's stored (no personal data):**
+
+| Table | Columns | Kept for |
+|---|---|---|
+| `watches` | random visitor ID, ticker, last seen | 90 days without a visit |
+| `votes` | New York date, random visitor ID, choice (burst/not) | visitor ID cleared after 7 days; daily totals kept |
+| `rate_limits` | bucket (visitor ID, or the IP **hashed with a secret salt**), time window, count | 1 day |
+
+The visitor ID is a random UUID made in the visitor's browser and kept in its `localStorage`. There are no names, emails, accounts, or raw IP addresses. A daily database job (pg_cron) does the deletions.
+
+**Row Level Security:** on for every table, with **no policies** for the public (anon) or signed-in roles, and the default table grants revoked. The public key can't read or write any table. It can call only three read functions that return **aggregates**, with small numbers withheld on the server: watch counts appear only for tickers with **3+ watchers**, and the vote's Burst share only with **5+ votes** today (a voter sees today's result right after voting).
+
+**Writes only on the server:** the browser never writes to the database. All writes go through the `community` Edge Function, which accepts only requests from our site's origins and checks that:
+- the visitor ID is a valid random UUID;
+- every ticker is in the 27-stock AI universe (anything else is rejected);
+- there's one vote per visitor per day (enforced by a database key, so a second vote is refused).
+
+**Rate limiting (HTTP 429 with `Retry-After`):**
+
+| Limit | Value |
+|---|---|
+| All requests per IP | 600 per hour (high because a class shares one campus IP) |
+| Watchlist syncs per visitor | 20 per hour |
+| Vote attempts per visitor | 3 per day |
+| Votes per IP | 300 per day |
+
+Limits are counted before input checks, so invalid requests count too. `bash scripts/test-rate-limit.sh visitor|ip` demonstrates them.
+
+**Keys:**
+
+| Key | Public or secret | Where it lives |
+|---|---|---|
+| Project URL | Public | `docs/app/config.js` |
+| anon / publishable key | Public by design: it can only call the read functions, and RLS blocks the tables | `docs/app/config.js` |
+| service role / secret key | **Secret** | Only inside Supabase (injected into the Edge Function). Never in the page, the repo, or GitHub |
+| `IP_HASH_SALT` | **Secret** | Supabase function secrets |
+| Database password, CLI access token | **Secret** | The owner's password manager / laptop |
+
+No GitHub Actions secrets are used. The weekly keep-alive reads a public aggregate with the public key and read-only permissions.
+
+**Kill switch (rollback):** setting `enabled: false` in `docs/app/config.js` and merging hides every community feature and stops all requests to Supabase; the rest of the app is unaffected. If Supabase is unreachable or the project is paused, the community UI hides itself (fails closed). Steps: AGENTS.md → Rollback.
+
+**Known limitation: repeat votes.** "One vote per visitor per day" is tied to the random visitor ID in the browser's storage, so someone who clears their browser storage (or uses a private window or another browser) can vote again. That's acceptable because the crowd vote is a **non-binding sentiment poll**: it's shown next to the index for context, it is **not part of the Burst Index**, and nothing depends on it. Preventing repeats properly would need sign-in or tracking people across sessions, which would mean collecting personal data, a worse trade-off for a classroom poll. The per-IP cap (300 votes/day) still stops automated ballot-stuffing from one network.
+
 ## Known risks and fallbacks
 
 | Risk | What happens | Fallback |
@@ -54,6 +102,7 @@ If a crowd vote is added later, it will use Supabase with Row Level Security and
 | Bargo is down, over quota, or changes its API | The daily job fails | The last good summary stays live; the job never overwrites it with empty data |
 | Some networks block or can't reach `bargo.ai` (seen on a shared Wi-Fi) | Member search says "Couldn't reach Bargo" | The rest of the app, including the Congress summary, still works. Try another network |
 | Bargo's free search limit is per network address | Everyone on the same Wi-Fi shares about 10 searches a day | A clear "used today's free lookups" message |
+| Supabase down, or the free project paused after 7 idle days | Community features can't load | The community UI hides itself; the rest of the app works. The weekly keep-alive prevents pausing; the kill switch removes the features entirely |
 | GitHub Pages can't send security headers | No clickjacking protection (`frame-ancestors`) | CSP is set by meta tag; the app has no sign-in or actions worth hijacking |
 | The CSP allows inline styles | Needed for chart bar widths | Scripts stay strictly blocked |
 

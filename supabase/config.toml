@@ -1,0 +1,9 @@
+# Supabase CLI settings for Burst or Not's community backend.
+# Link once with: npx supabase link --project-ref <your-project-ref>
+project_id = "burst-or-not"
+
+[functions.community]
+# The page calls this function without signing in. It does its own checks
+# (allowed origins, input validation, rate limits), so the gateway's JWT check
+# is off; new "publishable" keys aren't JWTs anyway.
+verify_jwt = false
