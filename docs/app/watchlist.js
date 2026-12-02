@@ -10,6 +10,7 @@
 import { AI_UNIVERSE, UNIVERSE_GROUPS, CORE_TICKERS, checkTicker } from "./congress-common.js";
 import { bargoLookup, memberParty } from "./congress.js";
 import { escapeHtml } from "./signals.js";
+import { communityEnabled, syncWatchlist, loadWatchCounts } from "./community.js";
 
 const STORAGE_KEY = "burst-or-not:watchlist";
 const INPUT_MAX = 30;
@@ -21,6 +22,14 @@ let watchlist = [];
 let tickerStats = new Map(); // ticker → { buys, sells, amounts } from the daily summary
 let summaryLoaded = false;
 const lookupCache = new Map(); // ticker → Bargo answer, kept in memory for this visit only
+
+// Community watch counts (only when the kill switch in config.js is on).
+// A browser counts as "watching" only after its visitor has changed the list
+// at least once (the Core 9 default isn't a choice), so defaults don't inflate counts.
+const CHOSEN_KEY = "burst-or-not:watchlist-chosen";
+const SYNCED_KEY = "burst-or-not:watch-synced"; // date of the last daily re-sync
+let community = null; // { counts: Map, top: [...] } or null (off, failed, or not loaded yet)
+let communityNote = "";
 
 const usd = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 const range = (low, high) => (low || high ? `${usd(low)}–${usd(high)}` : "–");
@@ -55,7 +64,58 @@ function setList(next, reason) {
   render();
   if (watchlist.join(",") !== before) {
     window.posthog?.capture("watchlist_changed", { count: watchlist.length, tickers: watchlist, reason });
+    try { localStorage.setItem(CHOSEN_KEY, "1"); } catch { /* fine */ }
+    syncWatchlist(watchlist, afterSync);
   }
+}
+
+// --- Community watch counts ----------------------------------------------------------
+
+function afterSync({ status, retryAfter }) {
+  if (status === 429) {
+    const mins = Math.max(1, Math.ceil((retryAfter || 60) / 60));
+    communityNote = `Too many watchlist changes for now. Your list is saved in this browser; community counts will catch up in about ${mins} minute${mins === 1 ? "" : "s"}.`;
+    renderCommunity();
+  } else if (status === 200) {
+    communityNote = "";
+    refreshCounts();
+  }
+}
+
+async function refreshCounts() {
+  const loaded = await loadWatchCounts();
+  if (!loaded) return; // fail closed: community bits stay hidden
+  community = loaded;
+  renderTable();
+  renderCommunity();
+}
+
+function renderCommunity() {
+  const box = el("wl-community");
+  if (!communityEnabled || !community) { box.hidden = true; return; }
+  const top = community.top.length
+    ? `<ol class="wl-top">${community.top.map((t) => `<li><b>${t.ticker}</b> <span class="meta">${escapeHtml(BY_TICKER.get(t.ticker)?.name || "")}</span> · ${t.watchers} watching</li>`).join("")}</ol>`
+    : `<p class="meta">No stock has 3 or more watchers this week yet. Be one of the first: add stocks to your watchlist.</p>`;
+  box.innerHTML = `<h2 class="view-title">Most watched this week</h2>
+    <p class="meta">Visitors who changed their watchlist in the last 7 days. Counts appear once a stock has 3+ watchers; anonymous, no accounts.</p>
+    ${top}${communityNote ? `<p class="wl-community-note">${escapeHtml(communityNote)}</p>` : ""}`;
+  box.hidden = false;
+}
+
+// On opening the watchlist: re-confirm a chosen list once a day (keeps it in
+// "this week"), then load the counts.
+async function openCommunity() {
+  if (!communityEnabled) return;
+  let chosen = false;
+  let synced = null;
+  try { chosen = localStorage.getItem(CHOSEN_KEY) === "1"; synced = localStorage.getItem(SYNCED_KEY); } catch { /* fine */ }
+  const today = new Date().toISOString().slice(0, 10);
+  if (chosen && synced !== today) {
+    try { localStorage.setItem(SYNCED_KEY, today); } catch { /* fine */ }
+    syncWatchlist(watchlist, afterSync);
+  }
+  await refreshCounts();
+  if (community) window.posthog?.capture("community_watch_viewed", { tickers_shown: watchlist.filter((t) => community.counts.has(t)).length, top_shown: community.top.length });
 }
 
 // --- Rendering ------------------------------------------------------------------
@@ -106,7 +166,9 @@ function renderTable() {
       ? `<td class="num-cell"><span class="buy-n">${s.buys}</span></td><td class="num-cell"><span class="sell-n">${s.sells}</span></td>
          <td class="amt">${range(s.buy_amount_low, s.buy_amount_high)}</td><td class="amt">${range(s.sell_amount_low, s.sell_amount_high)}</td>`
       : `<td class="num-cell">0</td><td class="num-cell">0</td><td class="amt" colspan="2"><span class="meta">No disclosed trades</span></td>`;
-    return `<tr><th scope="row"><span class="wl-ticker">${ticker}</span><span class="wl-name">${escapeHtml(info.name)}</span>
+    const watchers = community?.counts.get(ticker);
+    const watching = community ? `<span class="wl-watchers">${watchers ? `${watchers} watching` : "Be one of the first to watch"}</span>` : "";
+    return `<tr><th scope="row"><span class="wl-ticker">${ticker}</span><span class="wl-name">${escapeHtml(info.name)}</span>${watching}
       <button type="button" class="link-button wl-who" data-who="${ticker}">Who traded it?</button></th>${counts}</tr>`;
   }).join("");
   el("wl-table").innerHTML = `<div class="table-scroll"><table class="wl-table">
@@ -216,6 +278,7 @@ function showView() {
   }
   if (onWatchlist) {
     window.posthog?.capture("watchlist_opened", { count: watchlist.length });
+    openCommunity();
   } else {
     window.dispatchEvent(new Event("resize")); // the dashboard chart redraws at its real width
   }

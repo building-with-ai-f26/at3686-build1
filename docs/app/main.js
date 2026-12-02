@@ -11,6 +11,7 @@ import {
 import { loadHistory, drawIndexChart, sparkline, todayIso, formatDate } from "./history.js";
 import { initCongressPanel } from "./congress.js";
 import { initWatchlist } from "./watchlist.js";
+import { initCrowd, refreshCrowdModel } from "./community.js";
 
 const RANGES = { "1W": 7, "1M": 30, "3M": 90, All: Infinity };
 const RANGE_WORDS = { "1W": "past week", "1M": "past month", "3M": "past 3 months" };
@@ -270,6 +271,7 @@ function render() {
   renderDriver(rows);
   renderCards(rows);
   renderTable(rows);
+  refreshCrowdModel(); // "Model: X (band)" next to the crowd vote follows the headline
 }
 
 async function main() {
@@ -350,6 +352,7 @@ async function main() {
   state = await loadAll();
   render();
   refresh.disabled = false;
+  initCrowd(); // community crowd vote (does nothing if the kill switch is off)
 }
 
 main();

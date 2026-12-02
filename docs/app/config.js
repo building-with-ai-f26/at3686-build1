@@ -8,6 +8,6 @@
 // (service role / secret) key lives only inside Supabase.
 export const COMMUNITY = {
   enabled: false,
-  url: "",       // Project URL, e.g. https://abcd1234.supabase.co
-  publicKey: "", // anon / publishable key
+  url: "https://umpyilbrrebfwohrprxh.supabase.co", // Project URL
+  publicKey: "sb_publishable_zAYoGComv0_OKKPTrRvh4w_Ql2jzwNq", // publishable key (public)
 };

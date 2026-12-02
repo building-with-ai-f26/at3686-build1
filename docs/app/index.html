@@ -6,10 +6,10 @@
   <title>Burst or Not · Burst Index</title>
 
   <!-- Content-Security-Policy: the browser runs only our own scripts and PostHog's,
-       and connects only to the hosts in connect-src (Polymarket, OpenRouter, Bargo, and PostHog).
+       and connects only to the hosts in connect-src (Polymarket, OpenRouter, Bargo, our Supabase project, and PostHog).
        GitHub Pages can't send security headers, so this meta tag is the policy.
        Inline scripts are blocked (all JavaScript lives in .js files). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://us-assets.i.posthog.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://gamma-api.polymarket.com https://clob.polymarket.com https://openrouter.ai https://www.bargo.ai https://us.i.posthog.com https://us-assets.i.posthog.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://us-assets.i.posthog.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://gamma-api.polymarket.com https://clob.polymarket.com https://openrouter.ai https://www.bargo.ai https://umpyilbrrebfwohrprxh.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com" />
 
   <script src="../posthog.js"></script>
 
@@ -228,6 +228,23 @@
     .wl-pick:hover { background: var(--hover); }
     .wl-pick[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Community: crowd vote (gauge card) and watch counts (watchlist) */
+    .crowd { margin-top: 14px; padding: 12px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+    .crowd[hidden] { display: none; }
+    .crowd-q { margin: 0 0 8px; }
+    .crowd-buttons { display: flex; gap: 8px; }
+    .crowd-buttons[hidden] { display: none; }
+    .crowd-buttons .refresh { flex: 1; }
+    .crowd-result { margin: 8px 0 0; font-size: 14px; color: var(--text-2); }
+    .crowd-result strong { color: var(--text); }
+    .crowd-message { margin: 4px 0 0; }
+    .crowd-message:empty { display: none; }
+    .wl-watchers { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--accent-text); }
+    .wl-top { margin: 10px 0 0; padding-left: 22px; color: var(--text-2); }
+    .wl-top li { margin-bottom: 4px; }
+    .wl-top b { color: var(--text); font-family: var(--font-display); }
+    .wl-community-note { margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
     @media (max-width: 900px) {
       .overview { grid-template-columns: minmax(0, 1fr); }
       .signals { grid-template-columns: minmax(0, 1fr); }
@@ -257,6 +274,15 @@
         <p class="headline" id="headline">Loading the Burst Index…</p>
         <div class="delta" id="delta">&nbsp;</div>
         <p class="nia">Not investment advice: a sentiment read, not a buy or sell signal.</p>
+        <div class="crowd" id="crowd" hidden>
+          <p class="crowd-q"><strong>Burst or Not?</strong> <span class="meta">Today's crowd vote · not part of the index</span></p>
+          <div class="crowd-buttons" role="group" aria-label="Your vote">
+            <button type="button" class="refresh" data-vote="burst">Burst</button>
+            <button type="button" class="refresh" data-vote="not">Not</button>
+          </div>
+          <p class="crowd-result" aria-live="polite"></p>
+          <p class="crowd-message meta" aria-live="polite"></p>
+        </div>
         <div class="refresh-row">
           <button class="refresh" id="refresh" type="button" disabled>Refresh signals</button>
           <div class="meta" id="updated"></div>
@@ -356,6 +382,8 @@
       <div id="wl-table"></div>
       <div class="wl-lookup" id="wl-lookup" aria-live="polite"></div>
     </section>
+
+    <section class="card" id="wl-community" hidden></section>
 
     <section class="card">
       <h2 class="view-title">The AI universe</h2>
