@@ -9,7 +9,8 @@ https://building-with-ai-f26.github.io/at3686-build1/app/
 
 - The Burst Index is computed in the visitor's browser from public Polymarket and OpenRouter data.
 - The Capitol Hill summary is a static JSON file (`docs/data/`) that holds aggregates only, with no names or individual trades.
-- Member searches go straight from the visitor's browser to Bargo, and the results are shown but never saved.
+- Member searches and the watchlist's "Who traded it?" go straight from the visitor's browser to Bargo, and the results are shown but never saved.
+- The watchlist is saved only in the visitor's own browser (`localStorage`): a list of ticker symbols, nothing personal. It's never sent to a server; the PostHog `watchlist_changed` event includes the ticker symbols (public, not personal data).
 - PostHog collects anonymous usage analytics: pageviews, clicks, session replays, and the custom events listed in `AGENTS.md`.
 
 If a crowd vote is added later, it will use Supabase with Row Level Security and server-side writes.
@@ -25,6 +26,7 @@ If a crowd vote is added later, it will use Supabase with Row Level Security and
 
 - **Third-party data is rendered as text, not HTML.** Every name, question, and amount from Polymarket, OpenRouter, and Bargo is either escaped with `escapeHtml` before it reaches the page or set with `textContent`, so it can't run as code. API numbers are converted to numbers first.
 - **Content-Security-Policy:** both pages carry a CSP `<meta>` tag. It allows only our own scripts and PostHog's and blocks inline scripts. The app can connect only to Polymarket, OpenRouter, Bargo, and PostHog.
+- **Ticker input:** the watchlist accepts only tickers from the fixed 27-stock AI universe (`checkTicker`), whether typed, picked, loaded from a shared `?watch=` link, or read back from browser storage; anything else is dropped or rejected. Typed text is limited to 30 letters, numbers, or spaces.
 - **Member search input:** 2–60 characters, letters plus spaces, periods, apostrophes, and hyphens only. It is checked before any request, including for shared `?member=` links.
 
 ## PostHog session replay

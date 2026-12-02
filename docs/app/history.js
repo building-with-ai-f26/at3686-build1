@@ -103,6 +103,7 @@ export function drawIndexChart(container, rows, describe, markers = []) {
   container.querySelector(".chart-empty").hidden = true;
 
   const width = container.clientWidth;
+  if (width === 0) return; // hidden (e.g. the watchlist view is open): redrawn on resize when shown
   const height = 260;
   const margin = { top: 12, right: 64, bottom: 28, left: 32 };
   const plotW = width - margin.left - margin.right;
