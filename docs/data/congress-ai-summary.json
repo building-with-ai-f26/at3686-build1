@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T00:21:54.979Z",
+  "generated_at": "2026-12-03T15:52:08.396Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -18,18 +18,18 @@
   ],
   "window": {
     "first_transaction": "2026-09-10",
-    "last_transaction": "2026-11-05",
-    "last_disclosure": "2026-11-24"
+    "last_transaction": "2026-11-06",
+    "last_disclosure": "2026-12-01"
   },
   "totals": {
-    "trades": 41,
+    "trades": 42,
     "buys": 18,
-    "sells": 23,
+    "sells": 24,
     "exchanges": 0,
     "unmatched_party": 0
   },
   "disclosure_lag_days": {
-    "median": 20,
+    "median": 20.5,
     "max": 68,
     "over_45": 1
   },
@@ -38,11 +38,11 @@
       "chamber": "house",
       "party": "Democrat",
       "buys": 9,
-      "sells": 2,
+      "sells": 3,
       "buy_amount_low": 9009,
       "buy_amount_high": 135000,
-      "sell_amount_low": 2002,
-      "sell_amount_high": 30000,
+      "sell_amount_low": 17003,
+      "sell_amount_high": 80000,
       "open_ended": 0
     },
     {
@@ -84,11 +84,17 @@
       "min": 15001,
       "label": "$15K+",
       "totals": {
-        "trades": 6,
+        "trades": 7,
         "buys": 0,
-        "sells": 6
+        "sells": 7
       },
       "by_group": [
+        {
+          "chamber": "house",
+          "party": "Democrat",
+          "buys": 0,
+          "sells": 1
+        },
         {
           "chamber": "house",
           "party": "Republican",
@@ -134,6 +140,16 @@
   ],
   "by_ticker": [
     {
+      "ticker": "MSFT",
+      "buys": 4,
+      "sells": 8,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 285008,
+      "sell_amount_high": 675000,
+      "open_ended": 0
+    },
+    {
       "ticker": "NVDA",
       "buys": 5,
       "sells": 6,
@@ -144,23 +160,13 @@
       "open_ended": 0
     },
     {
-      "ticker": "MSFT",
-      "buys": 4,
-      "sells": 7,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 270007,
-      "sell_amount_high": 625000,
-      "open_ended": 0
-    },
-    {
       "ticker": "MU",
       "buys": 5,
-      "sells": 6,
+      "sells": 3,
       "buy_amount_low": 5005,
       "buy_amount_high": 75000,
-      "sell_amount_low": 6006,
-      "sell_amount_high": 90000,
+      "sell_amount_low": 3003,
+      "sell_amount_high": 45000,
       "open_ended": 0
     },
     {
@@ -236,11 +242,21 @@
     {
       "ticker": "NOW",
       "buys": 2,
-      "sells": 1,
+      "sells": 2,
       "buy_amount_low": 2002,
       "buy_amount_high": 30000,
-      "sell_amount_low": 50001,
-      "sell_amount_high": 100000,
+      "sell_amount_low": 51002,
+      "sell_amount_high": 115000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AMZN",
+      "buys": 0,
+      "sells": 3,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 130003,
+      "sell_amount_high": 350000,
       "open_ended": 0
     },
     {
@@ -254,17 +270,17 @@
       "open_ended": 0
     },
     {
-      "ticker": "AMZN",
+      "ticker": "AMD",
       "buys": 0,
-      "sells": 2,
+      "sells": 1,
       "buy_amount_low": 0,
       "buy_amount_high": 0,
-      "sell_amount_low": 115002,
-      "sell_amount_high": 300000,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
       "open_ended": 0
     },
     {
-      "ticker": "AMD",
+      "ticker": "QCOM",
       "buys": 0,
       "sells": 1,
       "buy_amount_low": 0,
@@ -345,14 +361,14 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-02",
+      "first_transaction": "2026-09-04",
       "last_transaction": "2026-11-16",
-      "last_disclosure": "2026-11-24"
+      "last_disclosure": "2026-12-01"
     },
     "totals": {
-      "trades": 83,
+      "trades": 84,
       "buys": 33,
-      "sells": 50,
+      "sells": 51,
       "exchanges": 0,
       "unmatched_party": 0
     },
@@ -366,11 +382,11 @@
         "chamber": "house",
         "party": "Democrat",
         "buys": 17,
-        "sells": 8,
+        "sells": 9,
         "buy_amount_low": 17017,
         "buy_amount_high": 255000,
-        "sell_amount_low": 8008,
-        "sell_amount_high": 120000,
+        "sell_amount_low": 37009,
+        "sell_amount_high": 205000,
         "open_ended": 0
       },
       {
@@ -412,11 +428,17 @@
         "min": 15001,
         "label": "$15K+",
         "totals": {
-          "trades": 14,
+          "trades": 16,
           "buys": 1,
-          "sells": 13
+          "sells": 15
         },
         "by_group": [
+          {
+            "chamber": "house",
+            "party": "Democrat",
+            "buys": 0,
+            "sells": 2
+          },
           {
             "chamber": "house",
             "party": "Republican",
