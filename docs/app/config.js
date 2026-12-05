@@ -7,7 +7,7 @@
 // aggregate functions, and Row Level Security blocks every table. The server
 // (service role / secret) key lives only inside Supabase.
 export const COMMUNITY = {
-  enabled: true,
+  enabled: false,
   url: "https://umpyilbrrebfwohrprxh.supabase.co", // Project URL
   publicKey: "sb_publishable_zAYoGComv0_OKKPTrRvh4w_Ql2jzwNq", // publishable key (public)
 };
