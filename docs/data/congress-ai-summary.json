@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:52:08.396Z",
+  "generated_at": "2026-12-05T21:16:56.326Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -220,26 +220,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "IBM",
-      "buys": 1,
-      "sells": 3,
-      "buy_amount_low": 1001,
-      "buy_amount_high": 15000,
-      "sell_amount_low": 3003,
-      "sell_amount_high": 45000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "SNOW",
-      "buys": 2,
-      "sells": 2,
-      "buy_amount_low": 16002,
-      "buy_amount_high": 65000,
-      "sell_amount_low": 2002,
-      "sell_amount_high": 30000,
-      "open_ended": 0
-    },
-    {
       "ticker": "NOW",
       "buys": 2,
       "sells": 2,
@@ -267,6 +247,26 @@
       "buy_amount_high": 30000,
       "sell_amount_low": 0,
       "sell_amount_high": 0,
+      "open_ended": 0
+    },
+    {
+      "ticker": "IBM",
+      "buys": 1,
+      "sells": 1,
+      "buy_amount_low": 1001,
+      "buy_amount_high": 15000,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "SNOW",
+      "buys": 0,
+      "sells": 2,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
       "open_ended": 0
     },
     {
@@ -361,19 +361,19 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-04",
-      "last_transaction": "2026-11-16",
-      "last_disclosure": "2026-12-01"
+      "first_transaction": "2026-09-08",
+      "last_transaction": "2026-11-17",
+      "last_disclosure": "2026-12-03"
     },
     "totals": {
-      "trades": 84,
-      "buys": 33,
-      "sells": 51,
+      "trades": 80,
+      "buys": 31,
+      "sells": 49,
       "exchanges": 0,
       "unmatched_party": 0
     },
     "disclosure_lag_days": {
-      "median": 21,
+      "median": 20.5,
       "max": 68,
       "over_45": 3
     },
@@ -382,22 +382,22 @@
         "chamber": "house",
         "party": "Democrat",
         "buys": 17,
-        "sells": 9,
+        "sells": 8,
         "buy_amount_low": 17017,
         "buy_amount_high": 255000,
-        "sell_amount_low": 37009,
-        "sell_amount_high": 205000,
+        "sell_amount_low": 36008,
+        "sell_amount_high": 190000,
         "open_ended": 0
       },
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 16,
-        "sells": 36,
-        "buy_amount_low": 30016,
-        "buy_amount_high": 275000,
-        "sell_amount_low": 1013036,
-        "sell_amount_high": 2595000,
+        "buys": 14,
+        "sells": 35,
+        "buy_amount_low": 14014,
+        "buy_amount_high": 210000,
+        "sell_amount_low": 1012035,
+        "sell_amount_high": 2580000,
         "open_ended": 0
       },
       {
@@ -428,8 +428,8 @@
         "min": 15001,
         "label": "$15K+",
         "totals": {
-          "trades": 16,
-          "buys": 1,
+          "trades": 15,
+          "buys": 0,
           "sells": 15
         },
         "by_group": [
@@ -442,7 +442,7 @@
           {
             "chamber": "house",
             "party": "Republican",
-            "buys": 1,
+            "buys": 0,
             "sells": 13
           }
         ]
