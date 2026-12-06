@@ -7,3 +7,8 @@ project_id = "burst-or-not"
 # (allowed origins, input validation, rate limits), so the gateway's JWT check
 # is off; new "publishable" keys aren't JWTs anyway.
 verify_jwt = false
+
+[functions.explain]
+# Same as community: called without sign-in; the function checks origins,
+# validates the numbers, and rate-limits on its own.
+verify_jwt = false
