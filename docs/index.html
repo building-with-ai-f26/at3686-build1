@@ -9,7 +9,7 @@
        and connects only to the hosts in connect-src (PostHog).
        GitHub Pages can't send security headers, so this meta tag is the policy.
        Inline scripts are blocked (all JavaScript lives in .js files). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://us-assets.i.posthog.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://us-assets.i.posthog.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com" />
 
   <script src="posthog.js"></script>
 
@@ -46,6 +46,8 @@
     .log-entry { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
     .log-entry:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
     .meta { font-size: 13px; color: var(--muted); }
+    .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 8px 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--card-2); }
+    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .before-after figure { margin: 0; }
     .posthog-figure { margin: 12px 0 0; }
     .before-after figcaption { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -77,9 +79,13 @@
     <section id="live-demo">
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
-        <strong>Current Status:</strong> Build 4: tested with 3 outside users, top 3 friction fixes shipped.<br />
-        <strong>Demo:</strong> Open the live app below (no sign-up; data loads live in your browser). Screenshot further down.
+        <strong>Current Status:</strong> Build 5: live with community features, rollback tested (34 s), demo video.<br />
+        <strong>Demo:</strong> Watch the 2-minute demo, or open the live app (no sign-up; data loads live in your browser). Screenshot further down.
       </p>
+      <div class="video-embed">
+        <iframe src="https://www.youtube-nocookie.com/embed/R3nd6LF0_CM" title="Burst or Not: 2-minute demo" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <p class="meta">2-minute demo (YouTube). <a href="https://youtu.be/R3nd6LF0_CM">Watch on YouTube</a> if the player doesn't load.</p>
       <p><a class="btn" href="app/">Open the live app →</a></p>
       <img class="screenshot" src="app-build3.png" width="900" height="1051" alt="Burst or Not local app in a dark theme: the Burst Index at 40.6 (Neutral), down 29.0 points since October 23, above a line chart of the index from October 23 to November 17 with band names on the right, a biggest-driver line naming the OpenRouter price trend, and three signal cards with small trend lines: Polymarket 15, OpenRouter 33, and AI share of global VC funding 73." />
       <p class="meta">
@@ -127,6 +133,20 @@
         <li><strong>Valuation signal (tester note #3):</strong> <em>shipped in Build 5</em> as the hand-entered tech valuation signal (above).</li>
         <li><strong>Automate the valuation signal from SEC EDGAR:</strong> compute the AI stocks' own P/E daily from public-domain SEC filings (earnings and shares outstanding, free, no key) plus a licensed price source, replacing the weekly hand entry. Open issues: a price source whose terms allow public display, and TSM files only annual reports (20-F).</li>
         <li><strong>User sentiment (tester note #7):</strong> <em>built in Build 5</em> as the daily crowd vote (see Community features above), with server-side writes and Row Level Security as planned.</li>
+      </ul>
+
+      <p><strong>PRD v5 (Build 5): final product</strong></p>
+      <p><strong>Final product state:</strong> Burst or Not is live on GitHub Pages with no sign-in and $0 running cost. The Burst Index (0–100, Fearful to Frothy) is the equal-weight average of four signals: Polymarket AI-hype odds and OpenRouter model prices (both live), AI's share of global VC funding (Crunchbase, quarterly), and tech's forward P/E vs. the S&amp;P 500 (FactSet, weekly). It comes with a plain-English headline, a daily history since October 23, and cards that say what each signal measures and which way means more froth. The Capitol Hill panel shows disclosed congressional trades in a 27-stock AI universe (aggregates only, Core 9 or all 27, with a trade-size filter and member search). A watchlist lets visitors follow any of those stocks, and community features add watch counts and a daily "Burst or Not?" crowd vote. The design is a dark "clean fintech" theme that works at phone width.</p>
+      <p><strong>What changed since v4:</strong></p>
+      <ul>
+        <li><strong>Valuation signal:</strong> tech's forward P/E premium over the S&amp;P 500 became the fourth, equally weighted signal, entered weekly from FactSet's free Earnings Insight report. The history chart marks the Dec 1 method change. An automated feed was ruled out because the free financial-data APIs' terms don't allow public display.</li>
+        <li><strong>Watchlist:</strong> a 27-stock AI universe (Core 9 plus chips and hardware, and cloud, software, and platforms). Visitors pick stocks by ticker or name (only universe stocks are accepted), see each stock's disclosed trades, and can ask "Who traded it?" (counts only, never performance).</li>
+        <li><strong>Community features:</strong> "N watching" counts (shown at 3+ watchers), "Most watched this week", and a daily crowd vote (results after voting or at 5+ votes), on a Supabase backend with Row Level Security, aggregate-only reads, and all writes through one rate-limited Edge Function (HTTP 429). A kill switch turns it all off; the rollback was rehearsed in 34 seconds.</li>
+      </ul>
+      <p><strong>Roadmap:</strong></p>
+      <ul>
+        <li><strong>SEC EDGAR automation:</strong> compute the AI stocks' own P/E daily from public-domain SEC filings (earnings and shares outstanding, free, no key) plus a price source whose terms allow public display, replacing the weekly hand entry. Open issue: TSM files only annual reports (20-F).</li>
+        <li><strong>Crowd vs. model comparison:</strong> save each day's crowd "Burst" share (aggregate only, days with 5+ votes) next to that day's Burst Index and chart the two together, to see whether the crowd runs ahead of, behind, or against the model. The chart would note that voters are a self-selected group, not a random sample.</li>
       </ul>
 
       <h3>4. Unit Economics & Analytics Snapshot (Updated Weekly)</h3>
@@ -266,8 +286,8 @@
           <li><strong>AI universe and watchlist:</strong> the Congress data now covers 27 AI-related US stocks (Core 9 by default, with an "All 27" toggle), within Bargo's free limits (about 27 requests and 80 rows a day). A new Watchlist view lets visitors pick stocks from that list only, see each one's disclosed trades, and look up who traded it (counts only). The list is saved in the browser and can be shared as a link.</li>
           <li><strong>Community features launched:</strong> watch counts on the watchlist and a daily "Burst or Not?" crowd vote, on a Supabase backend with Row Level Security on every table, aggregate-only public reads, and all writes through one rate-limited Edge Function. Checked live: public reads return 200, direct table reads and public-key writes are denied, invalid tickers and foreign origins are rejected, and the per-visitor limit returns HTTP 429 after 20 requests (<code>scripts/test-rate-limit.sh</code>). Rollback is one flag (<code>enabled</code> in <code>docs/app/config.js</code>) that hides the features and stops all requests to Supabase.</li>
           <li><strong>Launch Ops & Safety:</strong> Rollback: every release ships as a pull request, and GitHub Pages redeploys from <code>main</code> in about a minute. To roll back a broken release, click Revert on its merged PR and merge the revert. For the community features alone, setting <code>enabled: false</code> in <code>docs/app/config.js</code> hides the vote box and watch counts and stops all requests to Supabase, while the index, cards, chart, Capitol Hill panel, and watchlist keep working. The app also fails closed: if Supabase is down or paused, community features hide themselves. Secrets: secret scan clean (current files and full git history); the Supabase service key lives only in Supabase function secrets. Spend: $0, no paid AI calls; Supabase Free plan. Logs: build logs in GitHub Actions ("pages build and deployment"), runtime logs in Supabase Edge Function logs. Rollback rehearsed Dec 5: disabling community features went from merge to live in 34 seconds (PR #32), restored with PR #33.</li>
-          <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above]</li>
-          <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
+          <li><strong>2-Minute Video & Final Polish:</strong> <a href="https://youtu.be/R3nd6LF0_CM">2-minute demo on YouTube</a> (also embedded in the Product Showcase above).</li>
+          <li><strong>Cost & time this week:</strong> $0.00 · 3 hours</li>
         </ul>
       </div>
     </section>
