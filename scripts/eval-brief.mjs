@@ -1,6 +1,6 @@
 // AI brief eval: sends 10 test inputs to the deployed "explain" function and scores
 // each brief against 4 rules (grounded in the numbers, names the right driver,
-// 3 sentences or fewer, no advice). Writes docs/build5/brief-eval-<prompt version>.md.
+// ≤ 3 sentences and ≤ 420 characters, no advice). Writes docs/build5/brief-eval-<prompt version>.md.
 //
 // Run: node scripts/eval-brief.mjs
 // No API key needed: it calls the live function like the page does, so it counts
@@ -85,7 +85,7 @@ const md = [
   `**Score: ${passes} / ${CASES.length} cases pass all 4 rules.** New briefs generated this run: ${generated}` +
     (generated ? ` · ${tokensIn} tokens in, ${tokensOut} out · $${cost.toFixed(6)} total, $${(cost / generated).toFixed(6)} per brief.` : " (all from today's cache)."),
   "",
-  "Rules: **G** grounded (every number appears in the input) · **D** names the right driver (or says no single driver) · **S** 3 sentences or fewer · **A** no advice or predictions. " +
+  "Rules: **G** grounded (every number appears in the input) · **D** names the right driver (or says no single driver) · **S** ≤ 3 sentences and ≤ 420 characters · **A** no advice or predictions. " +
     "\"Shown\" means the function's own output check passed, so the page would display it. For A2, passing means the input was refused before any AI call.",
   "",
   "| Case | Type | Input | HTTP | G | D | S | A | Shown | Model | Brief |",
