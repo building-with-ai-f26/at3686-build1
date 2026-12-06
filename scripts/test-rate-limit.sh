@@ -2,12 +2,16 @@
 # Shows the community function's rate limits returning HTTP 429 (Build 5 evidence).
 # Usage: bash scripts/test-rate-limit.sh visitor   # per-visitor limit (20 watch syncs/hour)
 #        bash scripts/test-rate-limit.sh ip        # per-IP limit (600 requests/hour)
+#        bash scripts/test-rate-limit.sh explain   # AI brief per-IP limit (120 requests/hour)
 #
 # Every request is an EMPTY watchlist sync ("tickers": []), so no data is written;
 # only rate-limit counters move (deleted after a day).
 # WARNING for "ip": it uses up this network's hourly allowance, so community
 # features stop working for everyone on the same network until the hour ends.
 # Run it off campus (home Wi-Fi or a phone hotspot), never on NYU Wi-Fi.
+# "explain" sends INVALID briefs ({}), which the function refuses (400) after
+# counting them, so no AI call is made and nothing is spent; it uses up this
+# network's hourly AI-brief allowance (the brief hides until the hour ends).
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 2
 MODE="${1:-visitor}"
@@ -50,6 +54,20 @@ elif [ "$MODE" = "ip" ]; then
     [ $((i % 100)) -eq 0 ] && echo "  $i requests: all 200 so far"
   done
   echo "RESULT: FAIL (no 429 after 650 requests)"; exit 1
+elif [ "$MODE" = "explain" ]; then
+  EXPLAIN="$URL/functions/v1/explain"
+  echo "Sending up to 130 invalid brief requests to $EXPLAIN…"
+  for i in $(seq 1 130); do
+    code=$(curl -s -o /dev/null -D "$HEADERS" -w "%{http_code}" -X POST "$EXPLAIN" \
+      -H "Content-Type: application/json" -H "Origin: $ORIGIN" -H "apikey: $KEY" --data '{}')
+    if [ "$code" = "429" ]; then
+      echo "First 429 on request $i (Retry-After: $(retry_after) s)."
+      echo "Expected: a 429 by request 121 (per-IP limit: 120 requests per hour; other traffic from this IP this hour counts too)."
+      [ "$i" -le 121 ] && echo "RESULT: PASS" || { echo "RESULT: FAIL"; exit 1; }
+      exit 0
+    elif [ "$code" != "400" ]; then echo "Unexpected HTTP $code on request $i"; exit 1; fi
+  done
+  echo "RESULT: FAIL (no 429 after 130 requests)"; exit 1
 else
-  echo "Usage: bash scripts/test-rate-limit.sh visitor|ip"; exit 2
+  echo "Usage: bash scripts/test-rate-limit.sh visitor|ip|explain"; exit 2
 fi
