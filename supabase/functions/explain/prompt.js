@@ -6,7 +6,7 @@
 // fails if they drift. Change PROMPT_VERSION whenever SYSTEM_PROMPT or the facts
 // wording changes: it is part of the cache key, so new briefs are generated.
 
-export const PROMPT_VERSION = "v2"; // v2: reasoning off, no temperature, 300 max tokens, fallback model
+export const PROMPT_VERSION = "v3"; // v2: reasoning off, no temperature, 300 max tokens, fallback model · v3: shorter briefs (60 words, fewer signals)
 export const MODEL = "anthropic/claude-haiku-5.5"; // pinned; $0.10 / $0.50 per 1M tokens in / out (OpenRouter, Dec 2026)
 // Used only if MODEL returns no text: a non-reasoning model ($0.40 / $1.60 per 1M tokens).
 export const FALLBACK_MODEL = "openai/gpt-4.1-mini";
@@ -125,10 +125,11 @@ export const SYSTEM_PROMPT = `You write a short daily brief for "Burst or Not", 
 Rules:
 - Use only the facts given. Every number you write must appear in the facts; do not calculate new numbers (no differences, sums, or percentages of your own).
 - State the score and its band, and name the biggest driver over the last 30 days using its name from the facts. If the facts say there is no biggest driver, say that no single signal moved the index much.
+- Mention only the score, its band, the 30-day change, and the biggest driver, plus at most one other signal. Don't list every signal.
 - If a signal is not available, you may say it was left out; never guess its value.
 - If the 30-day change includes the method change, mention it briefly.
 - Describe the present only: no predictions or forecasts, nothing about what will or may happen next, and no advice (never suggest buying, selling, holding, or investing).
-- Plain sentences only: no headings, lists, markdown, or quotation marks. At most 3 sentences and under 70 words.`;
+- Plain sentences only: no headings, lists, markdown, or quotation marks. 2 or 3 short sentences, 60 words at most in total.`;
 
 const ADVICE = /\b(buy|buying|sell|selling|hold|holding|invest|investing|investors? should|should|recommend\w*|predict\w*|forecast\w*|will|won't|going to|expect\w*|likely|crash\w*|opportunit\w*|portfolio)\b/i;
 
