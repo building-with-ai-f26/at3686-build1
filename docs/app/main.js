@@ -12,6 +12,7 @@ import { loadHistory, drawIndexChart, sparkline, todayIso, formatDate } from "./
 import { initCongressPanel } from "./congress.js";
 import { initWatchlist } from "./watchlist.js";
 import { initCrowd, refreshCrowdModel } from "./community.js";
+import { showBrief } from "./explain.js";
 
 const RANGES = { "1W": 7, "1M": 30, "3M": 90, All: Infinity };
 const RANGE_WORDS = { "1W": "past week", "1M": "past month", "3M": "past 3 months" };
@@ -133,17 +134,22 @@ function renderHeadline(rows) {
     `${loaded} of ${SIGNALS.length} signals · Updated ${new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
 }
 
-// Which signal moved the index most over the range (its share of the index change).
-function renderDriver(rows) {
+// Which signal moved the index most over these rows (its share of the index change).
+// Returns { s, from, to, effect } or undefined. Shared by the driver line and the AI brief.
+function biggestDriver(rows) {
   const first = rows[0];
   const last = rows.at(-1);
   const counted = SIGNALS.filter((s) => Number.isFinite(last[s.id])).length;
-  const moves = SIGNALS
+  return SIGNALS
     .filter((s) => Number.isFinite(first[s.id]) && Number.isFinite(last[s.id]))
     .map((s) => ({ s, from: first[s.id], to: last[s.id], effect: (last[s.id] - first[s.id]) / counted }))
-    .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+    .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect))[0];
+}
+
+function renderDriver(rows) {
+  const first = rows[0];
   const el = document.getElementById("driver");
-  const top = moves[0];
+  const top = biggestDriver(rows);
   if (rows.length < 2 || !Number.isFinite(first.index)) {
     el.textContent = "";
     return;
@@ -153,6 +159,35 @@ function renderDriver(rows) {
     return;
   }
   el.innerHTML = `Biggest driver: <strong>${escapeHtml(top.s.name)}</strong>, ${arrow(top.effect)} ${Math.abs(top.effect).toFixed(1)} index pts (sub-score ${Math.round(top.from)} → ${Math.round(top.to)})`;
+}
+
+// The AI brief's input: numbers only, always over the last 30 days (whatever range
+// tab is selected). Returns null if today's index couldn't be calculated.
+function briefInput() {
+  const { rows, live } = state;
+  const today = rows.at(-1);
+  if (!Number.isFinite(today?.index)) return null;
+  const raw = {
+    polymarket: live.polymarket?.avgYes,
+    openrouter: live.openrouter?.ratio,
+    manual: live.manual?.value,
+    valuation: valuationPremium(live.valuation),
+  };
+  const signals = {};
+  for (const s of SIGNALS) {
+    signals[s.id] = Number.isFinite(today[s.id]) && Number.isFinite(raw[s.id]) ? { score: today[s.id], raw: raw[s.id] } : null;
+  }
+  const window30 = rows.slice(-(RANGES["1M"] + 1));
+  const first = window30[0];
+  const hasChange = window30.length > 1 && Number.isFinite(first.index);
+  const top = hasChange ? biggestDriver(window30) : null;
+  return {
+    index: Math.round(today.index * 10) / 10,
+    change_30d: hasChange ? Math.round((today.index - first.index) * 10) / 10 : null,
+    method_change: hasChange && MARKERS.some((m) => first.date < m.date && today.date >= m.date),
+    driver: top && Math.abs(top.effect) >= 0.5 ? top.s.id : null,
+    signals,
+  };
 }
 
 function describePoint(tooltip, row) {
@@ -333,6 +368,7 @@ async function main() {
     overview.classList.add("refreshing");
     state = await loadAll();
     render();
+    showBrief(briefInput()); // the AI brief follows the new numbers (unchanged numbers: no request)
     overview.classList.remove("refreshing");
     const today = state.rows.at(-1);
     window.posthog?.capture("signals_refreshed", {
@@ -352,6 +388,7 @@ async function main() {
   state = await loadAll();
   render();
   refresh.disabled = false;
+  showBrief(briefInput()); // AI-written "Why is it [score]?" (does nothing if its kill switch is off)
   initCrowd(); // community crowd vote (does nothing if the kill switch is off)
 }
 

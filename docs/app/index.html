@@ -229,6 +229,12 @@
     .wl-pick[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+    /* AI brief: "Why is it [score]?" under the score (hidden unless a checked brief loaded) */
+    .ai-brief { margin-top: 14px; padding: 12px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+    .ai-brief[hidden] { display: none; }
+    .ai-brief-head { margin: 0 0 6px; }
+    .ai-brief-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+
     /* Community: crowd vote (gauge card) and watch counts (watchlist) */
     .crowd { margin-top: 14px; padding: 12px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
     .crowd[hidden] { display: none; }
@@ -273,6 +279,10 @@
         <span class="band-pill"><span class="band-dot" id="band-dot"></span><span id="band-name">Loading signals…</span></span>
         <p class="headline" id="headline">Loading the Burst Index…</p>
         <div class="delta" id="delta">&nbsp;</div>
+        <div class="ai-brief" id="ai-brief" hidden aria-live="polite">
+          <p class="ai-brief-head"><strong class="ai-brief-q">Why is it at this level?</strong> <span class="meta">AI-written summary · not investment advice</span></p>
+          <p class="ai-brief-text"></p>
+        </div>
         <p class="nia">Not investment advice: a sentiment read, not a buy or sell signal.</p>
         <div class="crowd" id="crowd" hidden>
           <p class="crowd-q"><strong>Burst or Not?</strong> <span class="meta">Today's crowd vote · not part of the index</span></p>
