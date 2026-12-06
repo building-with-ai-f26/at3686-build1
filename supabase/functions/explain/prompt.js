@@ -6,10 +6,13 @@
 // fails if they drift. Change PROMPT_VERSION whenever SYSTEM_PROMPT or the facts
 // wording changes: it is part of the cache key, so new briefs are generated.
 
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2"; // v2: reasoning off, no temperature, 300 max tokens, fallback model
 export const MODEL = "anthropic/claude-haiku-5.5"; // pinned; $0.10 / $0.50 per 1M tokens in / out (OpenRouter, Dec 2026)
-export const MAX_TOKENS = 160;
-export const TEMPERATURE = 0.2;
+// Used only if MODEL returns no text: a non-reasoning model ($0.40 / $1.60 per 1M tokens).
+export const FALLBACK_MODEL = "openai/gpt-4.1-mini";
+// A 3-sentence brief is about 90 tokens; 300 leaves headroom. Length is enforced by checkBrief.
+export const MAX_TOKENS = 300;
+// No temperature: claude-haiku-5.5 doesn't list it among its supported parameters on OpenRouter.
 
 // Same ids, names, and calm/frothy bounds as docs/app/signals.js.
 // `raw` is the allowed range for each signal's raw figure (anything outside is rejected).

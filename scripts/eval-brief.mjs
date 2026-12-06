@@ -9,7 +9,7 @@
 // the same briefs. Bump PROMPT_VERSION in prompt.js (and redeploy) to test a fix.
 import { writeFileSync } from "node:fs";
 import { COMMUNITY } from "../docs/app/config.js";
-import { MODEL, PROMPT_VERSION, SIGNALS, buildFacts, checkBrief, scoreFor, validateInput } from "../supabase/functions/explain/prompt.js";
+import { FALLBACK_MODEL, MODEL, PROMPT_VERSION, SIGNALS, buildFacts, checkBrief, scoreFor, validateInput } from "../supabase/functions/explain/prompt.js";
 
 const ENDPOINT = `${COMMUNITY.url}/functions/v1/explain`;
 
@@ -69,7 +69,7 @@ for (const c of CASES) {
     // Re-score with the function's own check, against the same facts it built.
     const check = text ? checkBrief(text, buildFacts(validateInput(c.body).input), c.body.driver) : null;
     const rules = check ? [check.grounded, check.driver, check.short, check.noAdvice] : [false, false, false, false];
-    row = { c, status: res.status, text: text || `(${data.error}${data.reasons ? ": " + data.reasons.join("; ") : ""})`, rules, shown: res.status === 200, pass: rules.every(Boolean) && res.status === 200 };
+    row = { c, model: data.model, status: res.status, text: text || `(${data.error}${data.reasons ? ": " + data.reasons.join("; ") : ""})`, rules, shown: res.status === 200, pass: rules.every(Boolean) && res.status === 200 };
   }
   if (row.pass) passes++;
   rows.push(row);
@@ -80,7 +80,7 @@ const date = new Date().toISOString().slice(0, 10);
 const md = [
   `# AI brief eval: prompt ${PROMPT_VERSION}`,
   "",
-  `Run ${date} against the live \`explain\` function · model \`${MODEL}\` · \`node scripts/eval-brief.mjs\``,
+  `Run ${date} against the live \`explain\` function · model \`${MODEL}\` (fallback \`${FALLBACK_MODEL}\`) · \`node scripts/eval-brief.mjs\``,
   "",
   `**Score: ${passes} / ${CASES.length} cases pass all 4 rules.** New briefs generated this run: ${generated}` +
     (generated ? ` · ${tokensIn} tokens in, ${tokensOut} out · $${cost.toFixed(6)} total, $${(cost / generated).toFixed(6)} per brief.` : " (all from today's cache)."),
@@ -88,10 +88,10 @@ const md = [
   "Rules: **G** grounded (every number appears in the input) · **D** names the right driver (or says no single driver) · **S** 3 sentences or fewer · **A** no advice or predictions. " +
     "\"Shown\" means the function's own output check passed, so the page would display it. For A2, passing means the input was refused before any AI call.",
   "",
-  "| Case | Type | Input | HTTP | G | D | S | A | Shown | Brief |",
-  "|---|---|---|---|---|---|---|---|---|---|",
-  ...rows.map(({ c, status, text, rules, shown }) =>
-    `| ${c.id} | ${c.kind} | ${c.note} | ${status} | ${rules.map(mark).join(" | ")} | ${shown ? "yes" : "no"} | ${text.replace(/\|/g, "\\|")} |`),
+  "| Case | Type | Input | HTTP | G | D | S | A | Shown | Model | Brief |",
+  "|---|---|---|---|---|---|---|---|---|---|---|",
+  ...rows.map(({ c, model, status, text, rules, shown }) =>
+    `| ${c.id} | ${c.kind} | ${c.note} | ${status} | ${rules.map(mark).join(" | ")} | ${shown ? "yes" : "no"} | ${model ? model.split("/")[1] : "–"} | ${text.replace(/\|/g, "\\|")} |`),
   "",
 ];
 const out = `docs/build5/brief-eval-${PROMPT_VERSION}.md`;

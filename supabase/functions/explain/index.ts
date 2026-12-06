@@ -11,7 +11,7 @@
 //
 // OPENROUTER_API_KEY is a Supabase function secret: it never reaches the browser,
 // the repo, GitHub, or the logs. The key itself has a $5 credit limit on OpenRouter.
-import { MODEL, MAX_TOKENS, PROMPT_VERSION, SYSTEM_PROMPT, TEMPERATURE, bandFor, buildFacts, checkBrief, validateInput } from "./prompt.js";
+import { FALLBACK_MODEL, MODEL, MAX_TOKENS, PROMPT_VERSION, SYSTEM_PROMPT, bandFor, buildFacts, checkBrief, validateInput } from "./prompt.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVER_KEY = Deno.env.get("SUPABASE_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -78,8 +78,8 @@ async function limit(origin: string | null, checks: Array<[string, number, numbe
   return null;
 }
 
-// One OpenRouter call. Errors carry a short code only (never the key or the response body).
-async function generate(facts: string) {
+// One OpenRouter call to one model. Errors carry a short code only (never the key or the response body).
+async function callModel(model: string, facts: string) {
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -89,9 +89,10 @@ async function generate(facts: string) {
       "X-Title": "Burst or Not",
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       max_tokens: MAX_TOKENS,
-      temperature: TEMPERATURE,
+      // Reasoning off: with it on, hidden reasoning used up the token budget and the reply was empty.
+      reasoning: { enabled: false },
       usage: { include: true },
       messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: facts }],
     }),
@@ -100,13 +101,24 @@ async function generate(facts: string) {
   if (!response.ok) throw new Error(`openrouter ${response.status}`);
   const data = await response.json();
   const text = String(data?.choices?.[0]?.message?.content ?? "").replace(/\s+/g, " ").trim();
-  if (!text) throw new Error("openrouter empty");
+  if (!text) throw new Error(`openrouter empty (${model}, finish: ${String(data?.choices?.[0]?.finish_reason ?? "none").slice(0, 20)})`);
   return {
+    model,
     text,
     tokensIn: data?.usage?.prompt_tokens ?? null,
     tokensOut: data?.usage?.completion_tokens ?? null,
     cost: typeof data?.usage?.cost === "number" ? data.usage.cost : null,
   };
+}
+
+// The pinned model first; if it fails (e.g. an empty reply), one try with the fallback model.
+async function generate(facts: string) {
+  try {
+    return await callModel(MODEL, facts);
+  } catch (e) {
+    console.error("explain: primary model failed:", e instanceof Error ? e.message : "unknown");
+    return await callModel(FALLBACK_MODEL, facts);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -137,7 +149,7 @@ Deno.serve(async (req) => {
     // At most one generation per day per input set: return today's cached result.
     const [cached] = (await rpc("get_brief", { p_hash: hash })) ?? [];
     if (cached) {
-      if (cached.brief) return reply(origin, 200, { ok: true, brief: cached.brief, cached: true, band });
+      if (cached.brief) return reply(origin, 200, { ok: true, brief: cached.brief, cached: true, band, model: cached.model });
       return reply(origin, 422, { error: "brief_rejected", cached: true, reasons: cached.rejected_reasons });
     }
 
@@ -156,11 +168,11 @@ Deno.serve(async (req) => {
     const passed = check.reasons.length === 0;
     await rpc("save_brief", {
       p_hash: hash, p_facts: facts, p_brief: passed ? result.text : null, p_rejected: passed ? null : check.reasons,
-      p_model: MODEL, p_prompt_version: PROMPT_VERSION, p_tokens_in: result.tokensIn, p_tokens_out: result.tokensOut, p_cost: result.cost,
+      p_model: result.model, p_prompt_version: PROMPT_VERSION, p_tokens_in: result.tokensIn, p_tokens_out: result.tokensOut, p_cost: result.cost,
     });
-    if (passed) return reply(origin, 200, { ok: true, brief: result.text, cached: false, band, tokens_in: result.tokensIn, tokens_out: result.tokensOut, cost_usd: result.cost });
+    if (passed) return reply(origin, 200, { ok: true, brief: result.text, cached: false, band, model: result.model, tokens_in: result.tokensIn, tokens_out: result.tokensOut, cost_usd: result.cost });
     // The rejected text is returned for the eval scorecard; the page never shows it.
-    return reply(origin, 422, { error: "brief_rejected", cached: false, reasons: check.reasons, text: result.text, tokens_in: result.tokensIn, tokens_out: result.tokensOut, cost_usd: result.cost });
+    return reply(origin, 422, { error: "brief_rejected", cached: false, reasons: check.reasons, text: result.text, model: result.model, tokens_in: result.tokensIn, tokens_out: result.tokensOut, cost_usd: result.cost });
   } catch (error) {
     console.error("explain function error:", error instanceof Error ? error.message : "unknown");
     return reply(origin, 500, { error: "server_error" });
