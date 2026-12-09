@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T21:16:56.326Z",
+  "generated_at": "2026-12-09T00:05:22.644Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -170,16 +170,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "AAPL",
-      "buys": 2,
-      "sells": 6,
-      "buy_amount_low": 2002,
-      "buy_amount_high": 30000,
-      "sell_amount_low": 354006,
-      "sell_amount_high": 810000,
-      "open_ended": 0
-    },
-    {
       "ticker": "GOOG",
       "buys": 3,
       "sells": 4,
@@ -207,6 +197,16 @@
       "buy_amount_high": 45000,
       "sell_amount_low": 2002,
       "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AAPL",
+      "buys": 1,
+      "sells": 4,
+      "buy_amount_low": 1001,
+      "buy_amount_high": 15000,
+      "sell_amount_low": 352004,
+      "sell_amount_high": 780000,
       "open_ended": 0
     },
     {
@@ -361,19 +361,19 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-08",
+      "first_transaction": "2026-09-09",
       "last_transaction": "2026-11-17",
       "last_disclosure": "2026-12-03"
     },
     "totals": {
-      "trades": 80,
-      "buys": 31,
-      "sells": 49,
+      "trades": 77,
+      "buys": 30,
+      "sells": 47,
       "exchanges": 0,
       "unmatched_party": 0
     },
     "disclosure_lag_days": {
-      "median": 20.5,
+      "median": 21,
       "max": 68,
       "over_45": 3
     },
@@ -381,10 +381,10 @@
       {
         "chamber": "house",
         "party": "Democrat",
-        "buys": 17,
+        "buys": 16,
         "sells": 8,
-        "buy_amount_low": 17017,
-        "buy_amount_high": 255000,
+        "buy_amount_low": 16016,
+        "buy_amount_high": 240000,
         "sell_amount_low": 36008,
         "sell_amount_high": 190000,
         "open_ended": 0
@@ -393,11 +393,11 @@
         "chamber": "house",
         "party": "Republican",
         "buys": 14,
-        "sells": 35,
+        "sells": 33,
         "buy_amount_low": 14014,
         "buy_amount_high": 210000,
-        "sell_amount_low": 1012035,
-        "sell_amount_high": 2580000,
+        "sell_amount_low": 1010033,
+        "sell_amount_high": 2550000,
         "open_ended": 0
       },
       {
