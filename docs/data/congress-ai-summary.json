@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T06:36:09.474Z",
+  "generated_at": "2026-12-12T06:33:08.317Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -19,11 +19,11 @@
   "window": {
     "first_transaction": "2026-09-14",
     "last_transaction": "2026-11-30",
-    "last_disclosure": "2026-12-08"
+    "last_disclosure": "2026-12-10"
   },
   "totals": {
-    "trades": 48,
-    "buys": 22,
+    "trades": 49,
+    "buys": 23,
     "sells": 26,
     "exchanges": 0,
     "unmatched_party": 0
@@ -37,10 +37,10 @@
     {
       "chamber": "house",
       "party": "Democrat",
-      "buys": 7,
+      "buys": 8,
       "sells": 4,
-      "buy_amount_low": 7007,
-      "buy_amount_high": 105000,
+      "buy_amount_low": 8008,
+      "buy_amount_high": 120000,
       "sell_amount_low": 32004,
       "sell_amount_high": 130000,
       "open_ended": 0
@@ -160,6 +160,26 @@
       "open_ended": 0
     },
     {
+      "ticker": "MU",
+      "buys": 7,
+      "sells": 3,
+      "buy_amount_low": 7007,
+      "buy_amount_high": 105000,
+      "sell_amount_low": 3003,
+      "sell_amount_high": 45000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "MRVL",
+      "buys": 7,
+      "sells": 2,
+      "buy_amount_low": 7007,
+      "buy_amount_high": 105000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
       "ticker": "GOOG",
       "buys": 3,
       "sells": 5,
@@ -167,26 +187,6 @@
       "buy_amount_high": 45000,
       "sell_amount_low": 181005,
       "sell_amount_high": 465000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "MU",
-      "buys": 6,
-      "sells": 2,
-      "buy_amount_low": 6006,
-      "buy_amount_high": 90000,
-      "sell_amount_low": 2002,
-      "sell_amount_high": 30000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "MRVL",
-      "buys": 4,
-      "sells": 3,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 3003,
-      "sell_amount_high": 45000,
       "open_ended": 0
     },
     {
@@ -240,6 +240,16 @@
       "open_ended": 0
     },
     {
+      "ticker": "AMD",
+      "buys": 1,
+      "sells": 1,
+      "buy_amount_low": 1001,
+      "buy_amount_high": 15000,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
       "ticker": "TSM",
       "buys": 2,
       "sells": 0,
@@ -260,16 +270,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "AMD",
-      "buys": 0,
-      "sells": 1,
-      "buy_amount_low": 0,
-      "buy_amount_high": 0,
-      "sell_amount_low": 1001,
-      "sell_amount_high": 15000,
-      "open_ended": 0
-    },
-    {
       "ticker": "QCOM",
       "buys": 0,
       "sells": 1,
@@ -287,6 +287,16 @@
       "buy_amount_high": 0,
       "sell_amount_low": 15001,
       "sell_amount_high": 50000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "ANET",
+      "buys": 0,
+      "sells": 1,
+      "buy_amount_low": 0,
+      "buy_amount_high": 0,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
       "open_ended": 0
     },
     {
@@ -361,19 +371,19 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-11",
+      "first_transaction": "2026-09-14",
       "last_transaction": "2026-11-30",
-      "last_disclosure": "2026-12-08"
+      "last_disclosure": "2026-12-10"
     },
     "totals": {
-      "trades": 89,
-      "buys": 40,
-      "sells": 49,
+      "trades": 95,
+      "buys": 45,
+      "sells": 50,
       "exchanges": 0,
       "unmatched_party": 0
     },
     "disclosure_lag_days": {
-      "median": 21,
+      "median": 23,
       "max": 68,
       "over_45": 3
     },
@@ -381,12 +391,12 @@
       {
         "chamber": "house",
         "party": "Democrat",
-        "buys": 13,
-        "sells": 9,
-        "buy_amount_low": 13013,
-        "buy_amount_high": 195000,
-        "sell_amount_low": 51009,
-        "sell_amount_high": 240000,
+        "buys": 18,
+        "sells": 10,
+        "buy_amount_low": 18018,
+        "buy_amount_high": 270000,
+        "sell_amount_low": 52010,
+        "sell_amount_high": 255000,
         "open_ended": 0
       },
       {
