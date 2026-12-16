@@ -403,6 +403,14 @@
       "party": "Republican"
     },
     {
+      "name": "Sherrod Brown",
+      "first": "Sherrod",
+      "last": "Brown",
+      "chamber": "senate",
+      "state": "OH",
+      "party": "Democrat"
+    },
+    {
       "name": "Shontel M. Brown",
       "first": "Shontel",
       "last": "Brown",
@@ -1861,14 +1869,6 @@
       "last": "Hurd",
       "chamber": "house",
       "state": "CO",
-      "party": "Republican"
-    },
-    {
-      "name": "Jon Husted",
-      "first": "Jon",
-      "last": "Husted",
-      "chamber": "senate",
-      "state": "OH",
       "party": "Republican"
     },
     {
