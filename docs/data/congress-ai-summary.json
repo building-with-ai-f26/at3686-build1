@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T21:43:01.653Z",
+  "generated_at": "2026-12-17T18:25:43.288Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,43 +17,43 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-09-16",
+    "first_transaction": "2026-09-22",
     "last_transaction": "2026-11-30",
     "last_disclosure": "2026-12-15"
   },
   "totals": {
-    "trades": 72,
+    "trades": 70,
     "buys": 35,
-    "sells": 37,
+    "sells": 35,
     "exchanges": 0,
     "unmatched_party": 0
   },
   "disclosure_lag_days": {
-    "median": 22,
-    "max": 68,
-    "over_45": 1
+    "median": 21,
+    "max": 42,
+    "over_45": 0
   },
   "by_group": [
     {
       "chamber": "house",
       "party": "Democrat",
       "buys": 15,
-      "sells": 14,
+      "sells": 13,
       "buy_amount_low": 68015,
       "buy_amount_high": 345000,
-      "sell_amount_low": 102014,
-      "sell_amount_high": 455000,
+      "sell_amount_low": 101013,
+      "sell_amount_high": 440000,
       "open_ended": 0
     },
     {
       "chamber": "house",
       "party": "Republican",
       "buys": 17,
-      "sells": 19,
+      "sells": 18,
       "buy_amount_low": 17017,
       "buy_amount_high": 255000,
-      "sell_amount_low": 493019,
-      "sell_amount_high": 1245000,
+      "sell_amount_low": 492018,
+      "sell_amount_high": 1230000,
       "open_ended": 0
     },
     {
@@ -172,16 +172,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "AVGO",
-      "buys": 3,
-      "sells": 7,
-      "buy_amount_low": 3003,
-      "buy_amount_high": 45000,
-      "sell_amount_low": 25007,
-      "sell_amount_high": 175000,
-      "open_ended": 0
-    },
-    {
       "ticker": "MU",
       "buys": 7,
       "sells": 3,
@@ -193,10 +183,10 @@
     },
     {
       "ticker": "MRVL",
-      "buys": 7,
+      "buys": 6,
       "sells": 3,
-      "buy_amount_low": 7007,
-      "buy_amount_high": 105000,
+      "buy_amount_low": 6006,
+      "buy_amount_high": 90000,
       "sell_amount_low": 3003,
       "sell_amount_high": 45000,
       "open_ended": 0
@@ -219,6 +209,16 @@
       "buy_amount_high": 90000,
       "sell_amount_low": 2002,
       "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AVGO",
+      "buys": 3,
+      "sells": 5,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
+      "sell_amount_low": 23005,
+      "sell_amount_high": 145000,
       "open_ended": 0
     },
     {
@@ -252,16 +252,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "ORCL",
-      "buys": 2,
-      "sells": 3,
-      "buy_amount_low": 2002,
-      "buy_amount_high": 30000,
-      "sell_amount_low": 3003,
-      "sell_amount_high": 45000,
-      "open_ended": 0
-    },
-    {
       "ticker": "NOW",
       "buys": 2,
       "sells": 3,
@@ -279,6 +269,16 @@
       "buy_amount_high": 30000,
       "sell_amount_low": 51002,
       "sell_amount_high": 115000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "ORCL",
+      "buys": 2,
+      "sells": 2,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
       "open_ended": 0
     },
     {
@@ -413,43 +413,43 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-16",
+      "first_transaction": "2026-09-17",
       "last_transaction": "2026-11-30",
       "last_disclosure": "2026-12-15"
     },
     "totals": {
-      "trades": 145,
-      "buys": 69,
-      "sells": 76,
+      "trades": 141,
+      "buys": 68,
+      "sells": 73,
       "exchanges": 0,
       "unmatched_party": 0
     },
     "disclosure_lag_days": {
       "median": 25,
-      "max": 68,
-      "over_45": 3
+      "max": 42,
+      "over_45": 0
     },
     "by_group": [
       {
         "chamber": "house",
         "party": "Democrat",
         "buys": 37,
-        "sells": 33,
+        "sells": 32,
         "buy_amount_low": 90037,
         "buy_amount_high": 675000,
-        "sell_amount_low": 149033,
-        "sell_amount_high": 810000,
+        "sell_amount_low": 148032,
+        "sell_amount_high": 795000,
         "open_ended": 0
       },
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 29,
-        "sells": 35,
-        "buy_amount_low": 29029,
-        "buy_amount_high": 435000,
-        "sell_amount_low": 1096035,
-        "sell_amount_high": 2715000,
+        "buys": 28,
+        "sells": 33,
+        "buy_amount_low": 28028,
+        "buy_amount_high": 420000,
+        "sell_amount_low": 1094033,
+        "sell_amount_high": 2685000,
         "open_ended": 0
       },
       {
