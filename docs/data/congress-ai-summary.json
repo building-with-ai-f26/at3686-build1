@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T18:25:43.288Z",
+  "generated_at": "2026-12-18T18:07:10.872Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -252,16 +252,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "NOW",
-      "buys": 2,
-      "sells": 3,
-      "buy_amount_low": 2002,
-      "buy_amount_high": 30000,
-      "sell_amount_low": 52003,
-      "sell_amount_high": 130000,
-      "open_ended": 0
-    },
-    {
       "ticker": "AMD",
       "buys": 2,
       "sells": 2,
@@ -289,6 +279,16 @@
       "buy_amount_high": 0,
       "sell_amount_low": 4004,
       "sell_amount_high": 60000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "NOW",
+      "buys": 2,
+      "sells": 2,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
       "open_ended": 0
     },
     {
@@ -413,14 +413,14 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-17",
+      "first_transaction": "2026-09-22",
       "last_transaction": "2026-11-30",
       "last_disclosure": "2026-12-15"
     },
     "totals": {
-      "trades": 141,
+      "trades": 140,
       "buys": 68,
-      "sells": 73,
+      "sells": 72,
       "exchanges": 0,
       "unmatched_party": 0
     },
@@ -445,11 +445,11 @@
         "chamber": "house",
         "party": "Republican",
         "buys": 28,
-        "sells": 33,
+        "sells": 32,
         "buy_amount_low": 28028,
         "buy_amount_high": 420000,
-        "sell_amount_low": 1094033,
-        "sell_amount_high": 2685000,
+        "sell_amount_low": 1044032,
+        "sell_amount_high": 2585000,
         "open_ended": 0
       },
       {
@@ -480,9 +480,9 @@
         "min": 15001,
         "label": "$15K+",
         "totals": {
-          "trades": 25,
+          "trades": 24,
           "buys": 1,
-          "sells": 24
+          "sells": 23
         },
         "by_group": [
           {
@@ -495,7 +495,7 @@
             "chamber": "house",
             "party": "Republican",
             "buys": 0,
-            "sells": 14
+            "sells": 13
           },
           {
             "chamber": "senate",
@@ -509,9 +509,9 @@
         "min": 50001,
         "label": "$50K+",
         "totals": {
-          "trades": 11,
+          "trades": 10,
           "buys": 1,
-          "sells": 10
+          "sells": 9
         },
         "by_group": [
           {
@@ -524,7 +524,7 @@
             "chamber": "house",
             "party": "Republican",
             "buys": 0,
-            "sells": 9
+            "sells": 8
           },
           {
             "chamber": "senate",
