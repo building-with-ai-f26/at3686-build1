@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T18:07:10.872Z",
+  "generated_at": "2026-12-22T19:54:39.723Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -18,12 +18,12 @@
   ],
   "window": {
     "first_transaction": "2026-09-22",
-    "last_transaction": "2026-11-30",
-    "last_disclosure": "2026-12-15"
+    "last_transaction": "2026-12-11",
+    "last_disclosure": "2026-12-18"
   },
   "totals": {
-    "trades": 70,
-    "buys": 35,
+    "trades": 73,
+    "buys": 38,
     "sells": 35,
     "exchanges": 0,
     "unmatched_party": 0
@@ -48,10 +48,10 @@
     {
       "chamber": "house",
       "party": "Republican",
-      "buys": 17,
+      "buys": 20,
       "sells": 18,
-      "buy_amount_low": 17017,
-      "buy_amount_high": 255000,
+      "buy_amount_low": 20020,
+      "buy_amount_high": 300000,
       "sell_amount_low": 492018,
       "sell_amount_high": 1230000,
       "open_ended": 0
@@ -153,10 +153,10 @@
   "by_ticker": [
     {
       "ticker": "NVDA",
-      "buys": 13,
+      "buys": 14,
       "sells": 11,
-      "buy_amount_low": 13013,
-      "buy_amount_high": 195000,
+      "buy_amount_low": 14014,
+      "buy_amount_high": 210000,
       "sell_amount_low": 53011,
       "sell_amount_high": 270000,
       "open_ended": 0
@@ -182,6 +182,26 @@
       "open_ended": 0
     },
     {
+      "ticker": "AAPL",
+      "buys": 4,
+      "sells": 6,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 403006,
+      "sell_amount_high": 895000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "AVGO",
+      "buys": 4,
+      "sells": 5,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 23005,
+      "sell_amount_high": 145000,
+      "open_ended": 0
+    },
+    {
       "ticker": "MRVL",
       "buys": 6,
       "sells": 3,
@@ -192,16 +212,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "AAPL",
-      "buys": 4,
-      "sells": 5,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 402005,
-      "sell_amount_high": 880000,
-      "open_ended": 0
-    },
-    {
       "ticker": "META",
       "buys": 6,
       "sells": 2,
@@ -209,16 +219,6 @@
       "buy_amount_high": 90000,
       "sell_amount_low": 2002,
       "sell_amount_high": 30000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "AVGO",
-      "buys": 3,
-      "sells": 5,
-      "buy_amount_low": 3003,
-      "buy_amount_high": 45000,
-      "sell_amount_low": 23005,
-      "sell_amount_high": 145000,
       "open_ended": 0
     },
     {
@@ -253,10 +253,10 @@
     },
     {
       "ticker": "AMD",
-      "buys": 2,
+      "buys": 3,
       "sells": 2,
-      "buy_amount_low": 2002,
-      "buy_amount_high": 30000,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
       "sell_amount_low": 51002,
       "sell_amount_high": 115000,
       "open_ended": 0
@@ -302,6 +302,16 @@
       "open_ended": 0
     },
     {
+      "ticker": "QCOM",
+      "buys": 2,
+      "sells": 1,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 1001,
+      "sell_amount_high": 15000,
+      "open_ended": 0
+    },
+    {
       "ticker": "ANET",
       "buys": 0,
       "sells": 3,
@@ -329,16 +339,6 @@
       "buy_amount_high": 30000,
       "sell_amount_low": 0,
       "sell_amount_high": 0,
-      "open_ended": 0
-    },
-    {
-      "ticker": "QCOM",
-      "buys": 1,
-      "sells": 1,
-      "buy_amount_low": 1001,
-      "buy_amount_high": 15000,
-      "sell_amount_low": 1001,
-      "sell_amount_high": 15000,
       "open_ended": 0
     },
     {
@@ -414,13 +414,13 @@
     ],
     "window": {
       "first_transaction": "2026-09-22",
-      "last_transaction": "2026-11-30",
-      "last_disclosure": "2026-12-15"
+      "last_transaction": "2026-12-11",
+      "last_disclosure": "2026-12-18"
     },
     "totals": {
-      "trades": 140,
-      "buys": 68,
-      "sells": 72,
+      "trades": 145,
+      "buys": 72,
+      "sells": 73,
       "exchanges": 0,
       "unmatched_party": 0
     },
@@ -444,12 +444,12 @@
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 28,
-        "sells": 32,
-        "buy_amount_low": 28028,
-        "buy_amount_high": 420000,
-        "sell_amount_low": 1044032,
-        "sell_amount_high": 2585000,
+        "buys": 32,
+        "sells": 33,
+        "buy_amount_low": 32032,
+        "buy_amount_high": 480000,
+        "sell_amount_low": 1045033,
+        "sell_amount_high": 2600000,
         "open_ended": 0
       },
       {
