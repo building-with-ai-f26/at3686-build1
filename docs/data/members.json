@@ -331,14 +331,6 @@
       "party": "Democrat"
     },
     {
-      "name": "Lauren Boebert",
-      "first": "Lauren",
-      "last": "Boebert",
-      "chamber": "house",
-      "state": "CO",
-      "party": "Republican"
-    },
-    {
       "name": "Suzanne Bonamici",
       "first": "Suzanne",
       "last": "Bonamici",
@@ -1481,14 +1473,6 @@
       "last": "Goldman",
       "chamber": "house",
       "state": "NY",
-      "party": "Democrat"
-    },
-    {
-      "name": "Jimmy Gomez",
-      "first": "Jimmy",
-      "last": "Gomez",
-      "chamber": "house",
-      "state": "CA",
       "party": "Democrat"
     },
     {
