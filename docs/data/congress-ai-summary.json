@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T19:35:35.465Z",
+  "generated_at": "2026-12-24T19:31:14.132Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,14 +17,14 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-09-23",
-    "last_transaction": "2026-12-11",
+    "first_transaction": "2026-09-24",
+    "last_transaction": "2026-12-15",
     "last_disclosure": "2026-12-22"
   },
   "totals": {
-    "trades": 76,
-    "buys": 39,
-    "sells": 37,
+    "trades": 81,
+    "buys": 40,
+    "sells": 41,
     "exchanges": 0,
     "unmatched_party": 0
   },
@@ -37,23 +37,23 @@
     {
       "chamber": "house",
       "party": "Democrat",
-      "buys": 14,
-      "sells": 14,
-      "buy_amount_low": 67014,
-      "buy_amount_high": 330000,
-      "sell_amount_low": 116014,
-      "sell_amount_high": 490000,
+      "buys": 15,
+      "sells": 17,
+      "buy_amount_low": 915015,
+      "buy_amount_high": 2050000,
+      "sell_amount_low": 966017,
+      "sell_amount_high": 2240000,
       "open_ended": 0
     },
     {
       "chamber": "house",
       "party": "Republican",
       "buys": 18,
-      "sells": 18,
+      "sells": 19,
       "buy_amount_low": 18018,
       "buy_amount_high": 270000,
-      "sell_amount_low": 492018,
-      "sell_amount_high": 1230000,
+      "sell_amount_low": 507019,
+      "sell_amount_high": 1280000,
       "open_ended": 0
     },
     {
@@ -84,22 +84,22 @@
       "min": 15001,
       "label": "$15K+",
       "totals": {
-        "trades": 15,
-        "buys": 1,
-        "sells": 14
+        "trades": 22,
+        "buys": 4,
+        "sells": 18
       },
       "by_group": [
         {
           "chamber": "house",
           "party": "Democrat",
-          "buys": 1,
-          "sells": 7
+          "buys": 4,
+          "sells": 10
         },
         {
           "chamber": "house",
           "party": "Republican",
           "buys": 0,
-          "sells": 6
+          "sells": 7
         },
         {
           "chamber": "senate",
@@ -113,16 +113,16 @@
       "min": 50001,
       "label": "$50K+",
       "totals": {
-        "trades": 5,
-        "buys": 1,
-        "sells": 4
+        "trades": 11,
+        "buys": 4,
+        "sells": 7
       },
       "by_group": [
         {
           "chamber": "house",
           "party": "Democrat",
-          "buys": 1,
-          "sells": 0
+          "buys": 4,
+          "sells": 3
         },
         {
           "chamber": "house",
@@ -136,11 +136,17 @@
       "min": 250001,
       "label": "$250K+",
       "totals": {
-        "trades": 1,
-        "buys": 0,
-        "sells": 1
+        "trades": 5,
+        "buys": 2,
+        "sells": 3
       },
       "by_group": [
+        {
+          "chamber": "house",
+          "party": "Democrat",
+          "buys": 2,
+          "sells": 2
+        },
         {
           "chamber": "house",
           "party": "Republican",
@@ -153,42 +159,22 @@
   "by_ticker": [
     {
       "ticker": "NVDA",
-      "buys": 16,
+      "buys": 15,
       "sells": 11,
-      "buy_amount_low": 16016,
-      "buy_amount_high": 240000,
+      "buy_amount_low": 15015,
+      "buy_amount_high": 225000,
       "sell_amount_low": 53011,
       "sell_amount_high": 270000,
       "open_ended": 0
     },
     {
       "ticker": "MSFT",
-      "buys": 5,
-      "sells": 11,
-      "buy_amount_low": 54005,
-      "buy_amount_high": 160000,
-      "sell_amount_low": 302011,
-      "sell_amount_high": 755000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "AVGO",
-      "buys": 4,
-      "sells": 6,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 38006,
-      "sell_amount_high": 195000,
-      "open_ended": 0
-    },
-    {
-      "ticker": "MU",
-      "buys": 7,
-      "sells": 3,
-      "buy_amount_low": 7007,
-      "buy_amount_high": 105000,
-      "sell_amount_low": 3003,
-      "sell_amount_high": 45000,
+      "buys": 8,
+      "sells": 16,
+      "buy_amount_low": 904008,
+      "buy_amount_high": 1910000,
+      "sell_amount_low": 1182016,
+      "sell_amount_high": 2605000,
       "open_ended": 0
     },
     {
@@ -212,6 +198,36 @@
       "open_ended": 0
     },
     {
+      "ticker": "AVGO",
+      "buys": 4,
+      "sells": 5,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 23005,
+      "sell_amount_high": 145000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "MU",
+      "buys": 7,
+      "sells": 2,
+      "buy_amount_low": 7007,
+      "buy_amount_high": 105000,
+      "sell_amount_low": 2002,
+      "sell_amount_high": 30000,
+      "open_ended": 0
+    },
+    {
+      "ticker": "INTC",
+      "buys": 4,
+      "sells": 5,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 47005,
+      "sell_amount_high": 180000,
+      "open_ended": 0
+    },
+    {
       "ticker": "MRVL",
       "buys": 6,
       "sells": 3,
@@ -232,21 +248,11 @@
       "open_ended": 0
     },
     {
-      "ticker": "INTC",
-      "buys": 4,
-      "sells": 3,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 17003,
-      "sell_amount_high": 80000,
-      "open_ended": 0
-    },
-    {
       "ticker": "META",
-      "buys": 4,
+      "buys": 3,
       "sells": 2,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
+      "buy_amount_low": 3003,
+      "buy_amount_high": 45000,
       "sell_amount_low": 2002,
       "sell_amount_high": 30000,
       "open_ended": 0
@@ -342,6 +348,16 @@
       "open_ended": 0
     },
     {
+      "ticker": "DELL",
+      "buys": 2,
+      "sells": 0,
+      "buy_amount_low": 2002,
+      "buy_amount_high": 30000,
+      "sell_amount_low": 0,
+      "sell_amount_high": 0,
+      "open_ended": 0
+    },
+    {
       "ticker": "ADBE",
       "buys": 1,
       "sells": 1,
@@ -413,14 +429,14 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-23",
-      "last_transaction": "2026-12-11",
+      "first_transaction": "2026-09-24",
+      "last_transaction": "2026-12-15",
       "last_disclosure": "2026-12-22"
     },
     "totals": {
-      "trades": 151,
-      "buys": 73,
-      "sells": 78,
+      "trades": 159,
+      "buys": 76,
+      "sells": 83,
       "exchanges": 0,
       "unmatched_party": 0
     },
@@ -433,23 +449,23 @@
       {
         "chamber": "house",
         "party": "Democrat",
-        "buys": 36,
-        "sells": 36,
-        "buy_amount_low": 89036,
-        "buy_amount_high": 660000,
-        "sell_amount_low": 265036,
-        "sell_amount_high": 1125000,
+        "buys": 38,
+        "sells": 38,
+        "buy_amount_low": 938038,
+        "buy_amount_high": 2395000,
+        "sell_amount_low": 1114038,
+        "sell_amount_high": 2860000,
         "open_ended": 0
       },
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 30,
-        "sells": 32,
-        "buy_amount_low": 30030,
-        "buy_amount_high": 450000,
-        "sell_amount_low": 945032,
-        "sell_amount_high": 2350000,
+        "buys": 31,
+        "sells": 35,
+        "buy_amount_low": 31031,
+        "buy_amount_high": 465000,
+        "sell_amount_low": 990035,
+        "sell_amount_high": 2500000,
         "open_ended": 0
       },
       {
@@ -480,22 +496,22 @@
         "min": 15001,
         "label": "$15K+",
         "totals": {
-          "trades": 25,
-          "buys": 1,
-          "sells": 24
+          "trades": 34,
+          "buys": 4,
+          "sells": 30
         },
         "by_group": [
           {
             "chamber": "house",
             "party": "Democrat",
-            "buys": 1,
-            "sells": 10
+            "buys": 4,
+            "sells": 13
           },
           {
             "chamber": "house",
             "party": "Republican",
             "buys": 0,
-            "sells": 12
+            "sells": 15
           },
           {
             "chamber": "senate",
@@ -509,16 +525,16 @@
         "min": 50001,
         "label": "$50K+",
         "totals": {
-          "trades": 10,
-          "buys": 1,
-          "sells": 9
+          "trades": 16,
+          "buys": 4,
+          "sells": 12
         },
         "by_group": [
           {
             "chamber": "house",
             "party": "Democrat",
-            "buys": 1,
-            "sells": 1
+            "buys": 4,
+            "sells": 4
           },
           {
             "chamber": "house",
@@ -538,11 +554,17 @@
         "min": 250001,
         "label": "$250K+",
         "totals": {
-          "trades": 2,
-          "buys": 0,
-          "sells": 2
+          "trades": 6,
+          "buys": 2,
+          "sells": 4
         },
         "by_group": [
+          {
+            "chamber": "house",
+            "party": "Democrat",
+            "buys": 2,
+            "sells": 2
+          },
           {
             "chamber": "house",
             "party": "Republican",
