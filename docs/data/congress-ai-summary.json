@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T19:18:35.848Z",
+  "generated_at": "2026-12-26T18:04:57.559Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,14 +17,14 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-09-25",
+    "first_transaction": "2026-09-28",
     "last_transaction": "2026-12-15",
     "last_disclosure": "2026-12-23"
   },
   "totals": {
-    "trades": 79,
+    "trades": 77,
     "buys": 40,
-    "sells": 39,
+    "sells": 37,
     "exchanges": 0,
     "unmatched_party": 0
   },
@@ -38,22 +38,22 @@
       "chamber": "house",
       "party": "Democrat",
       "buys": 15,
-      "sells": 18,
+      "sells": 17,
       "buy_amount_low": 915015,
       "buy_amount_high": 2050000,
-      "sell_amount_low": 967018,
-      "sell_amount_high": 2255000,
+      "sell_amount_low": 966017,
+      "sell_amount_high": 2240000,
       "open_ended": 0
     },
     {
       "chamber": "house",
       "party": "Republican",
       "buys": 18,
-      "sells": 16,
+      "sells": 15,
       "buy_amount_low": 18018,
       "buy_amount_high": 270000,
-      "sell_amount_low": 504016,
-      "sell_amount_high": 1235000,
+      "sell_amount_low": 503015,
+      "sell_amount_high": 1220000,
       "open_ended": 0
     },
     {
@@ -160,11 +160,11 @@
     {
       "ticker": "NVDA",
       "buys": 15,
-      "sells": 12,
+      "sells": 11,
       "buy_amount_low": 15015,
       "buy_amount_high": 225000,
-      "sell_amount_low": 54012,
-      "sell_amount_high": 285000,
+      "sell_amount_low": 53011,
+      "sell_amount_high": 270000,
       "open_ended": 0
     },
     {
@@ -218,16 +218,6 @@
       "open_ended": 0
     },
     {
-      "ticker": "AVGO",
-      "buys": 4,
-      "sells": 4,
-      "buy_amount_low": 4004,
-      "buy_amount_high": 60000,
-      "sell_amount_low": 22004,
-      "sell_amount_high": 130000,
-      "open_ended": 0
-    },
-    {
       "ticker": "MRVL",
       "buys": 6,
       "sells": 2,
@@ -238,11 +228,21 @@
       "open_ended": 0
     },
     {
+      "ticker": "AVGO",
+      "buys": 4,
+      "sells": 3,
+      "buy_amount_low": 4004,
+      "buy_amount_high": 60000,
+      "sell_amount_low": 21003,
+      "sell_amount_high": 115000,
+      "open_ended": 0
+    },
+    {
       "ticker": "MU",
-      "buys": 6,
+      "buys": 5,
       "sells": 1,
-      "buy_amount_low": 6006,
-      "buy_amount_high": 90000,
+      "buy_amount_low": 5005,
+      "buy_amount_high": 75000,
       "sell_amount_low": 1001,
       "sell_amount_high": 15000,
       "open_ended": 0
@@ -429,14 +429,14 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-25",
+      "first_transaction": "2026-09-28",
       "last_transaction": "2026-12-15",
       "last_disclosure": "2026-12-23"
     },
     "totals": {
-      "trades": 152,
-      "buys": 75,
-      "sells": 77,
+      "trades": 149,
+      "buys": 74,
+      "sells": 75,
       "exchanges": 0,
       "unmatched_party": 0
     },
@@ -450,22 +450,22 @@
         "chamber": "house",
         "party": "Democrat",
         "buys": 38,
-        "sells": 39,
+        "sells": 38,
         "buy_amount_low": 938038,
         "buy_amount_high": 2395000,
-        "sell_amount_low": 1115039,
-        "sell_amount_high": 2875000,
+        "sell_amount_low": 1114038,
+        "sell_amount_high": 2860000,
         "open_ended": 0
       },
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 30,
-        "sells": 29,
-        "buy_amount_low": 30030,
-        "buy_amount_high": 450000,
-        "sell_amount_low": 984029,
-        "sell_amount_high": 2410000,
+        "buys": 29,
+        "sells": 28,
+        "buy_amount_low": 29029,
+        "buy_amount_high": 435000,
+        "sell_amount_low": 983028,
+        "sell_amount_high": 2395000,
         "open_ended": 0
       },
       {
