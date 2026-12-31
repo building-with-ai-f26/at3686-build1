@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T20:46:56.942Z",
+  "generated_at": "2026-12-31T20:31:41.262Z",
   "source": {
     "name": "Bargo",
     "url": "https://www.bargo.ai/free-apis/congress",
@@ -17,13 +17,13 @@
     "PLTR"
   ],
   "window": {
-    "first_transaction": "2026-09-30",
+    "first_transaction": "2026-10-01",
     "last_transaction": "2026-12-15",
     "last_disclosure": "2026-12-23"
   },
   "totals": {
-    "trades": 76,
-    "buys": 40,
+    "trades": 75,
+    "buys": 39,
     "sells": 36,
     "exchanges": 0,
     "unmatched_party": 0
@@ -48,10 +48,10 @@
     {
       "chamber": "house",
       "party": "Republican",
-      "buys": 18,
+      "buys": 17,
       "sells": 14,
-      "buy_amount_low": 18018,
-      "buy_amount_high": 270000,
+      "buy_amount_low": 17017,
+      "buy_amount_high": 255000,
       "sell_amount_low": 502014,
       "sell_amount_high": 1205000,
       "open_ended": 0
@@ -169,10 +169,10 @@
     },
     {
       "ticker": "MSFT",
-      "buys": 8,
+      "buys": 7,
       "sells": 14,
-      "buy_amount_low": 904008,
-      "buy_amount_high": 1910000,
+      "buy_amount_low": 903007,
+      "buy_amount_high": 1895000,
       "sell_amount_low": 1180014,
       "sell_amount_high": 2575000,
       "open_ended": 0
@@ -429,13 +429,13 @@
       "TSLA"
     ],
     "window": {
-      "first_transaction": "2026-09-30",
+      "first_transaction": "2026-10-01",
       "last_transaction": "2026-12-15",
       "last_disclosure": "2026-12-23"
     },
     "totals": {
-      "trades": 148,
-      "buys": 74,
+      "trades": 147,
+      "buys": 73,
       "sells": 74,
       "exchanges": 0,
       "unmatched_party": 0
@@ -460,10 +460,10 @@
       {
         "chamber": "house",
         "party": "Republican",
-        "buys": 29,
+        "buys": 28,
         "sells": 27,
-        "buy_amount_low": 29029,
-        "buy_amount_high": 435000,
+        "buy_amount_low": 28028,
+        "buy_amount_high": 420000,
         "sell_amount_low": 982027,
         "sell_amount_high": 2380000,
         "open_ended": 0
